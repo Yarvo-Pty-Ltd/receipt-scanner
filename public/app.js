@@ -468,8 +468,10 @@ function toReview(read, problem) {
       if (field === 'supplier') notes.push('The supplier name could not be read, which is normal when it is a logo.');
     }
     if (r.abn) notes.push(`The ABN ${formatAbn(r.abn)} passed its check digits, so that one is right.`);
-    for (const check of [checkGst(r.total, r.gst)]) {
-      if (check.level !== 'ok' && r.total) notes.push(check.message);
+    // The parser has already proved the GST when it agrees with the total or with the docket's
+    // taxable lines, and a note that contradicts that proof is the warning the crew learns to skip.
+    for (const check of [checkGst(r.total, r.gst, r.items)]) {
+      if (check.level !== 'ok' && r.total && !(check.level === 'note' && r.corroborated)) notes.push(check.message);
     }
   }
   const unique = [...new Set(notes)];

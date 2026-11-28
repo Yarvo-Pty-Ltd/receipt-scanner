@@ -70,6 +70,14 @@ is(checkGst(110, -1).level, 'error', 'negative GST is an error');
 is(checkGst('abc', 1).level, 'error', 'an unreadable total is an error');
 is(checkGst(110, 'abc').level, 'error', 'unreadable GST is an error');
 is(checkGst('110', '10').level, 'ok', 'figures arriving as strings still pass');
+// The Yarrabilba Coles docket: 27.10 with 1.95 GST, the water GST free, the other four lines marked taxable.
+const coles = [5.60, 0.30, 4.60, 4.60, 12.00].map((line, i) => ({ line, taxable: i > 0 }));
+is(checkGst(27.10, 1.95, coles).level, 'ok', 'GST that the marked taxable lines account for passes with no note');
+is(checkGst(27.10, 1.95, coles.map((c, i) => (i === 3 ? { ...c, taxable: false } : c))).level, 'ok', 'and still with one mark lost to the scan');
+is(checkGst(27.10, 1.46, coles).level, 'note', 'a GST the taxable lines do not account for is still a note');
+is(/marked taxable come to 21\.50/.test(checkGst(27.10, 1.46, coles).message), true, 'and the note says what the taxable lines come to');
+is(checkGst(27.10, 1.95, coles.map((c) => ({ ...c, taxable: false }))).level, 'note', 'a docket that marks nothing keeps the plain note');
+is(checkGst(27.10, 1.95, coles.slice(1)).level, 'note', 'lines that do not add up to the total explain nothing');
 
 /* ---------------------------------------------------------------- dates */
 const today = new Date('2026-09-03T00:00:00Z');
@@ -147,5 +155,9 @@ is(validateSubmission({ ...itemised, category: 'Snacks', items: [{ ...item, cate
 is(validateSubmission({ ...itemised, category: 'Tools' }).ok, false, 'a docket category that disagrees with its items is blocked');
 is(validateSubmission({ ...valid, category: 'Mixed' }).ok, false, 'Mixed is refused on a docket with no items');
 is(validateSubmission({ ...valid, category: 'Tools', items: [{ ...item, code: '4892210181955' }] }).ok, false, 'an item code that fails its check digit is blocked');
+
+is(validateSubmission({ ...valid, total: '27.10', gst: '1.95', category: 'Food',
+  items: coles.map((c) => ({ ...c, description: 'X', qty: 1, unit: c.line, category: 'Food' })) }).notes.length, 0,
+  'the form raises no GST note on that docket');
 
 console.log(`all ${checks} checks passed`);

@@ -22,7 +22,9 @@ const read = (name) => parseReceipt(fixtures[name].text, fixtures[name].words);
 /* ================================================================ Bunnings, clean */
 {
   const r = read('bunnings-clean');
-  ok('the supplier comes off the top of the docket', r.supplier === 'BUNNINGS WAREHOUSE', r.supplier);
+  // Bunnings is a supplier the phone knows, so its name printed on the docket is filed the way the ABN
+  // would name it, not in whatever case the docket prints it.
+  ok('the supplier is named as the phone knows it, off the name printed on the docket', r.supplier === 'Bunnings Warehouse', r.supplier);
 
   // The engine read this ABN as ...175 when it is ...179. The checksum rejects it, so a
   // wrong ABN is left blank instead of being filed as fact. This is the
@@ -206,8 +208,8 @@ const read = (name) => parseReceipt(fixtures[name].text, fixtures[name].words);
 
   // A Hungry Jacks docket, 2026-09-14, opens with a banner above the store name.
   const banner = t('Your order number is\n992\nHungry Jacks Mt uravatt North\n1329 Logan Rd\nTake Away Total 47.85');
-  ok('a "Your order number is" banner is not the supplier, the store line under it is',
-     banner.supplier === 'Hungry Jacks Mt uravatt North', banner.supplier);
+  ok('a "Your order number is" banner is not the supplier, the known name under it is',
+     banner.supplier === "Hungry Jack's", banner.supplier);
   const hungry = t('Your order number is\n992\nHungry Jacks Mt uravatt North\n1329 Logan Rd\nABN: 25 008 747 073\nTake Away Total 47.85');
   ok('and with its ABN printed the docket is named by the ABN', hungry.supplier === "Hungry Jack's", hungry.supplier);
   // The same docket's money and card slip, as the laptop readers returned them. PaddleOCR v6 small
@@ -386,13 +388,41 @@ const read = (name) => parseReceipt(fixtures[name].text, fixtures[name].words);
      all((r) => r.items.filter((i) => i.qty === 2 && i.unit === 2.3 && i.line === 4.6).length === 2));
   ok('coles: a supermarket line with no product code is not called a failed check digit',
      all((r) => r.items.every((i) => i.code === '' && i.coded === false)));
-  // GST is on the % lines only: 21.50 / 11 = 1.95. The black and white reading kept every % mark and
-  // confirms it; the colour reading lost one, so it cannot, and says the pair need checking.
-  ok('coles: GST 1.95 is confirmed by the taxable lines where every % mark came through',
-     both[0].gst === 1.95 && both[0].corroborated && !both[0].check.includes('gst')
-     && both[1].gst === 1.95 && !both[1].corroborated && both[1].check.includes('gst'),
-     seen((r) => `${r.gst} ${r.corroborated}`));
+  // GST is on the % lines only: 21.50 / 11 = 1.95. The black and white reading kept every % mark; the
+  // colour reading read one "*%" as "+ %". Both confirm it now, so neither puts a right docket up as a misread.
+  ok('coles: GST 1.95 is confirmed by the taxable lines on both readings',
+     all((r) => r.gst === 1.95 && r.corroborated && !r.check.includes('gst') && !r.check.includes('total')),
+     seen((r) => `${r.gst} ${r.corroborated} ${r.check}`));
+  ok('coles: the date is printed twice and both agree, so it is not put up for checking on the black and white reading',
+     !both[0].check.includes('date') && both[0].date === '2026-11-11', `${both[0].date} ${both[0].check}`);
+
   ok('coles: "Total Savings $21.20" is never the total', all((r) => r.total !== 21.2));
+
+  /* The phone's scan of 2026-11-28, which put up "Served By. Assisted di" as the supplier, YAKRRABILBA
+     as the store, no ABN, and a GST note on a docket that was right. Rebuilt from the black and white
+     reading with those misreads put back in. */
+  const poor = parseReceipt(fixtures['real-coles/bw'].text
+    .replace(/Coles Supermarkets Australia Ply \| td\n/, 'oles Superr ets Aus\n')
+    .replace(/Jax Invoice ABN i 004 189 708\n/, 'Jax Invoice A8N\n')
+    .replace(/YARRABILBA/, 'YAKRRABILBA')
+    .replace(/Store Manager: Staff\nPhone: 07 31188400\n/, '')
+    .replace(/Served By: Assisted Checkout/, 'Served By. Assisted di'), []);
+  ok('coles poor scan: the supplier is Coles, off "Coles OLD AU", not the Served By line',
+     poor.supplier === 'Coles' && !poor.check.includes('supplier'), `${poor.supplier} ${poor.check}`);
+  ok('coles poor scan: the GST is still confirmed by the taxable lines', poor.corroborated, String(poor.corroborated));
+}
+
+/* ================================================================ a docket label is never the supplier */
+{
+  const r = parseReceipt('Served By. Assisted di\nSOMEWHERE HARDWARE\n01/09/2026\nTOTAL 110.00\nGST 10.00', []);
+  ok('a "Served By" line read with a full stop for its colon is not the supplier', r.supplier === 'SOMEWHERE HARDWARE', r.supplier);
+  const shell = parseReceipt('SOMEWHERE HARDWARE\n01/09/2026\nSHELL HELIX OIL 5L 54.00\nTOTAL 110.00\nGST 10.00',
+    [], { filed: [{ supplier: 'Shell', abn: '45004189708' }] });
+  ok('a known supplier named on an item line is a product, not the supplier', shell.supplier === 'SOMEWHERE HARDWARE', shell.supplier);
+  const blurred = parseReceipt('SOMEWHERE HARDWARE\n01/09/2026\nTOTAL 110.00\nGST 10.00',
+    [{ text: 'SOMEWHERE', confidence: 40 }, { text: '10.00', confidence: 50 }, { text: '110.00', confidence: 96 }]);
+  ok('a field that scanned badly is named in the note',
+     /^The supplier did not scan clearly/.test(blurred.why.supplier ?? ''), blurred.why.supplier);
 }
 
 /* ================================================================ recalling suppliers from what was filed */

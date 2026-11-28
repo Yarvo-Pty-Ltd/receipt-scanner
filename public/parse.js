@@ -6,7 +6,7 @@
 //
 // Every rule below came from looking at what Tesseract actually returns, not from
 // imagining it. The comments name the receipt that forced each one.
-import { validAbn, validEan } from './checks.js';
+import { validAbn, validEan, taxableExplains } from './checks.js';
 
 /* Per-word confidence is a weak signal and is treated as one.
 
@@ -168,6 +168,19 @@ function findDate(lines) {
   return { iso: '', source: '' };
 }
 
+/* Whether another line of the docket carries the same date as the one taken. Day first, any separator,
+   two or four digit year. */
+function datedTwice(lines, date) {
+  let seen = 0;
+  for (const line of lines) {
+    for (const [, d, m, y] of line.matchAll(/(?<!\d)(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4}|\d{2})(?!\d)/g)) {
+      if (toIso(Number(d), Number(m), Number(y)) === date.iso) { seen++; break; }
+    }
+    if (seen >= 2) return true;
+  }
+  return false;
+}
+
 function toIso(day, month, year) {
   if (year < 100) year += 2000;
   if (month < 1 || month > 12 || day < 1 || day > 31) return '';
@@ -289,6 +302,11 @@ function findReference(lines) {
    reads it off the paper in a second. The heuristic is the top of the docket. */
 const NOT_A_NAME = /^\s*$|ABN|^\d|PH:|PHONE|^\W+$|\b(?:QLD|NSW|VIC|SA|WA|NT|ACT)\b\s*\d{4}/i;
 
+/* A docket's own labels, read with the colon lost. The phone's scan of the Yarrabilba Coles docket on
+   2026-11-28 came back "Served By. Assisted di", the full stop where the colon was, so the colon test
+   below let it through and it went up as the supplier. */
+const STAFF_LABEL = /\b(?:SERVED\s*BY|STORE\s*MANAGER|MANAGER|REGISTER|CASHIER|OPERATOR|TERMINAL|TRADING\s*HOURS)\b/i;
+
 /* A banner addressed to the customer, printed above the store: a Hungry Jacks docket opens
    "Your order number is 992", and that went to accounts as the supplier. */
 const TO_THE_CUSTOMER = /\b(?:YOUR|WELCOME|THANK\s*YOU)\b/i;
@@ -312,12 +330,29 @@ function findSupplier(lines) {
     const trimmed = EDGE_NOISE.reduce((s, re) => s.replace(re, ''),
       line.replace(DOCUMENT_LABEL, ' ').replace(/\s{2,}/g, ' ').trim()).trim();
     // A line that was only a label is not a name, and neither is one naming the customer.
-    if (trimmed.length < 3 || /:/.test(trimmed) || NOT_A_NAME.test(trimmed) || TO_THE_CUSTOMER.test(trimmed)) continue;
+    if (trimmed.length < 3 || /:/.test(trimmed) || NOT_A_NAME.test(trimmed) || TO_THE_CUSTOMER.test(trimmed) || STAFF_LABEL.test(trimmed)) continue;
     if (!/[A-Za-z]{3}/.test(trimmed)) continue;
     /* "MITRE 1O SLACKS CREEK": RapidOCR and PaddleOCR read the benchmark's Mitre 10 docket
        with a letter O where the zero of a number belongs. Only an O straight after a digit and
        ending that number goes back to a zero, so a word such as OFFICEWORKS is left alone. */
     return trimmed.replace(/(\d)[Oo](?![A-Za-z])/g, (m, digit) => `${digit}0`).slice(0, 80);
+  }
+  return '';
+}
+
+/* A supplier this phone already knows, named in the docket's own words. When the ABN is lost, the name is
+   usually still printed somewhere it reads: "Coles Supermarkets Australia Pty Ltd" under the logo,
+   "Coles QLD AU" on the card line. A line carrying money or a long number is an item line, where
+   "SHELL HELIX OIL" on a Bunnings docket is a product and not the supplier, so those are passed over.
+   The whole name has to be there, five letters or more, starting a word. */
+function namedSupplier(lines, known) {
+  const names = [...new Set(known.map((k) => k.supplier))]
+    .filter((name) => letters(name).length >= 5)
+    .map((name) => ({ name, re: new RegExp(`(?<![A-Za-z])${[...letters(name)].join('[^A-Za-z\\n]{0,2}')}(?![a-z])`, 'i') }));
+  for (const line of lines) {
+    if (/\d+\.\d{2}\b|\d\s\d{2}\s*$|\d{6,}/.test(line)) continue;
+    const hit = names.find((n) => n.re.test(line));
+    if (hit) return hit.name;
   }
   return '';
 }
@@ -549,7 +584,8 @@ function findPlainItems(lines) {
     const words = m ? line.slice(0, m.index) : '';
     if (!m || !/[A-Za-z]{3}/.test(words)) continue;
     const amount = Number(`${m[1]}.${m[2]}`);
-    const marks = /^\s*(?:[x×](?=%))?[*%\s]*/i.exec(words)[0];
+    // "+" is how the colour photo of the Yarrabilba docket read one "*".
+    const marks = /^\s*(?:[x×](?=%))?[*+%\s]*/i.exec(words)[0];
     items.push({ code: '', coded: false, taxable: marks.includes('%'), description: describe([words.slice(marks.length)]), qty: 1, unit: amount, line: amount });
   }
   return { items, units };
@@ -558,14 +594,13 @@ function findPlainItems(lines) {
 /* A docket that marks its taxable lines ("% = Taxable items" on Coles) says exactly what its GST should be:
    one eleventh of those lines. The Yarrabilba docket's GST is 1.95 on a 27.10 total because the water
    is GST free, which the total alone calls a disagreement; its four % lines come to 21.50, and 21.50 / 11
-   is 1.95 to the cent. Only when the lines also add up to the total, so none was missed. */
+   is 1.95 to the cent. Only when the lines also add up to the total, so none was missed. The colour photo
+   of that docket read one mark as "+", so one lost mark is allowed for (checks.js says how). */
 const TAXABLE_LEGEND = /%\s*=\s*Taxable/i;
 
-function taxableGst(lines, items, total) {
-  if (!items.length || !lines.some((l) => TAXABLE_LEGEND.test(l))) return null;
-  const sum = (list) => list.reduce((s, i) => s + (i.line ?? NaN), 0);
-  if (!(Math.abs(sum(items) - total) < 0.005)) return null;
-  return sum(items.filter((i) => i.taxable)) / 11;
+function taxableGst(lines, items, total, gst) {
+  if (!items.length || !lines.some((l) => TAXABLE_LEGEND.test(l))) return false;
+  return taxableExplains(items, total, gst) === true;
 }
 
 /* ---------------------------------------------------------------- the parse */
@@ -587,7 +622,8 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
   const docket = labelled ? '' : findDocketNumber(lines, storeLine?.number, REGISTER.exec(lines.slice(0, 12).join('\n'))?.[1]);
   const reference = labelled || docket;
   const known = suppliers.find((k) => k.abn === abn)?.supplier;
-  const supplier = known ?? findSupplier(lines);
+  const named = known ? '' : namedSupplier(lines, suppliers);
+  const supplier = known ?? (named || findSupplier(lines));
   const store = storeLine?.name ?? findStore(lines, SUPPLIERS[abn], supplier);
   const coded = findItems(lines);
   const plain = coded.length ? { items: [], units: null } : findPlainItems(lines);
@@ -606,15 +642,15 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
     total: total.value === null ? null : confidenceOf(total.value.toFixed(2), words),
     gst: gst.value === null ? null : confidenceOf(gst.value.toFixed(2), words),
     reference: confidenceOf(reference, words),
-    supplier: known ? 100 : confidenceOf(supplier.split(/\s+/)[0], words),
+    // A name matched whole against one already on file is as good as one taken from the ABN.
+    supplier: known || named ? 100 : confidenceOf(supplier.split(/\s+/)[0], words),
   };
 
   // A GST-inclusive total carries one eleventh in tax. When the two figures agree to the
   // cent they corroborate each other, which is stronger evidence than either word's
   // confidence score, so neither gets flagged.
-  const owed = total.value !== null && !coded.length ? taxableGst(lines, items, total.value) : null;
   const corroborated = total.value !== null && gst.value !== null && gst.value > 0
-    && (Math.abs(gst.value - total.value / 11) <= 0.02 || (owed !== null && Math.abs(gst.value - owed) <= 0.01));
+    && (Math.abs(gst.value - total.value / 11) <= 0.02 || (!coded.length && taxableGst(lines, items, total.value, gst.value)));
   if (corroborated) { confidence.total = 100; confidence.gst = 100; }
 
   const check = [];
@@ -626,7 +662,10 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
   // Always, whenever a date was found. Nothing on a receipt cross-checks its date, and it
   // is the field the engine misread on both test receipts, at a confidence indistinguishable
   // from figures it got right. Confirming it is the only check that works.
-  if (date.iso) flag('date', 'Nothing on a receipt checks its date, so read this one off the paper.');
+  // The one exception: a docket that prints the date twice, in two places the reader saw separately, as
+  // Coles does on the sale line and again on the card line. The same misread twice over is not a risk
+  // worth a warning on every receipt.
+  if (date.iso && !datedTwice(lines, date)) flag('date', 'Nothing on a receipt checks its date, so read this one off the paper.');
 
   if (recalled) {
     flag('abn', `Only the last ${recalled.digits} digits of the ABN came through. They match the ABN on file for ${known}, so the rest was filled in from that. Check it against the docket.`);
@@ -645,10 +684,16 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
 
   if (itemsWhy) flag('items', itemsWhy);
 
-  for (const [field, score] of Object.entries(confidence)) {
-    if (score !== null && score < LOW_CONFIDENCE) {
-      flag(field, 'The scan of this one was poor.');
-    }
+  // Which fields read badly, named, so the note says where to look rather than that something somewhere
+  // was poor. Every one carries the same sentence, and the page lists it once.
+  const LABEL = { supplier: 'supplier', date: 'date', total: 'total', gst: 'GST', reference: 'reference', abn: 'ABN' };
+  const blurred = Object.entries(confidence)
+    .filter(([field, score]) => score !== null && score < LOW_CONFIDENCE && !check.includes(field)).map(([field]) => field);
+  if (blurred.length) {
+    const names = blurred.map((f) => LABEL[f] ?? f);
+    const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+    const message = `The ${list} did not scan clearly, so check ${names.length === 1 ? 'it' : 'them'} against the paper.`;
+    for (const field of blurred) flag(field, message);
   }
 
   const missing = [];

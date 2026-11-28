@@ -47,8 +47,16 @@ export function validEan(code) {
 /* GST is 1/11 of a GST-inclusive total, but only on the taxable part. A servo docket
    with a pie on it, or a supplier selling GST-free items, legitimately shows LESS than
    total/11 — so a plain "does not equal" test would cry wolf on ordinary receipts and
-   teach the crew to click past the warning. More than total/11 is the impossible one. */
-export function checkGst(total, gst) {
+   teach the crew to click past the warning. More than total/11 is the impossible one.
+
+   A supermarket docket marks its taxable lines ("% = Taxable items" on Coles), and the reader
+   keeps that mark on each item as `taxable`. When the lines add up to the total, those marked
+   lines say exactly what the GST should be, so a docket that is right is not put up for a second
+   look. The Yarrabilba docket of 2026-11-11 is the case: 1.95 GST on 27.10, because the 5.60 of
+   water is GST free, and the review screen called that a possible misread while the parser had
+   already proved it. One mark lost to the scan is allowed for: the marked lines with one line
+   added or taken away. Any wider search would explain almost any figure on a long docket. */
+export function checkGst(total, gst, items = []) {
   const t = Number(total), g = Number(gst);
   if (!Number.isFinite(t) || t <= 0) return { level: 'error', message: 'Total must be an amount above zero.' };
   if (!Number.isFinite(g) || g < 0) return { level: 'error', message: 'GST must be zero or an amount above it.' };
@@ -58,10 +66,42 @@ export function checkGst(total, gst) {
              message: `GST of ${g.toFixed(2)} is above the ${max.toFixed(2)} that a GST-inclusive total of ${t.toFixed(2)} can carry. Check both figures.` };
   }
   if (g < max - 0.02) {
+    const marked = taxableLines(items, t);
+    if (marked && marked.explains(g)) return { level: 'ok', message: '' };
+    if (marked) {
+      return { level: 'note',
+               message: `The lines marked taxable come to ${marked.taxable.toFixed(2)}, which carries ${(marked.taxable / 11).toFixed(2)} GST, not ${g.toFixed(2)}. Check the GST figure on the docket.` };
+    }
     return { level: 'note',
              message: `GST is below 1/11 of the total, so some items look GST free. That is right for food, and wrong if the docket actually shows ${max.toFixed(2)}.` };
   }
   return { level: 'ok', message: '' };
+}
+
+/* Whether a docket's marked taxable lines account for its GST: true or false, or null when the docket
+   marks none or its lines do not add up to its total. parse.js uses it too, so the reader and the
+   review screen cannot disagree about the same docket. */
+export function taxableExplains(items, total, gst) {
+  const marked = taxableLines(items, Number(total));
+  return marked ? marked.explains(Number(gst)) : null;
+}
+
+/* The docket's taxable lines, when it marks them and its lines add up to its total, or null. Worked
+   in cents, so 0.1 + 0.2 never decides anything. */
+function taxableLines(items, total) {
+  const list = Array.isArray(items) ? items : [];
+  if (!list.length || !list.some((i) => i?.taxable === true)) return null;
+  const cents = list.map((i) => Math.round(Number(i?.line) * 100));
+  if (cents.some((c) => !Number.isFinite(c) || c < 0)) return null;
+  if (cents.reduce((a, b) => a + b, 0) !== Math.round(total * 100)) return null;
+  const taxed = list.reduce((s, i, n) => s + (i.taxable === true ? cents[n] : 0), 0);
+  // Docket GST is the taxable part over eleven, rounded to the cent: within a cent either way.
+  const fits = (c, g) => Math.abs(c / 11 - g * 100) <= 1.0001;
+  return {
+    taxable: taxed / 100,
+    explains: (g) => fits(taxed, g)
+      || list.some((i, n) => fits(i.taxable === true ? taxed - cents[n] : taxed + cents[n], g)),
+  };
 }
 
 /* A receipt cannot be dated in the future, and a date years back is a misread year far
@@ -124,7 +164,7 @@ export function validateSubmission(r) {
   }
   if (r?.payment && !PAYMENTS.includes(r.payment)) errors.push(`Payment method ${r.payment} is not one of the listed ones.`);
 
-  for (const check of [checkDate(r?.date), checkGst(r?.total, r?.gst)]) {
+  for (const check of [checkDate(r?.date), checkGst(r?.total, r?.gst, r?.items)]) {
     if (check.level === 'error') errors.push(check.message);
     if (check.level === 'note') notes.push(check.message);
   }

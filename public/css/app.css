@@ -166,6 +166,13 @@ label.f{display:block}
 }
 select.field{appearance:none;-webkit-appearance:none;background-image:var(--chev);
              background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px;padding-right:38px}
+/* iOS Safari draws a date or time input at its own native width and ignores width:100%, so on an iPhone
+   the Date and Time boxes ran past the right edge of the card (seen on 2026-11-28). Taking the native
+   look off makes them size like every other box; the min-height keeps an empty one from collapsing, and
+   the value sits on the left where the other fields put theirs. */
+input[type=date].field,input[type=time].field{appearance:none;-webkit-appearance:none;min-width:0;min-height:52px;text-align:left;line-height:1.2}
+.field::-webkit-date-and-time-value{text-align:left;margin:0}
+.pair > *{min-width:0}
 .field::placeholder{color:#A79E90}
 .field:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,138,138,.14)}
 textarea.field{min-height:82px;resize:vertical;font-size:17px}
