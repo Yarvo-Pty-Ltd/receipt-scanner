@@ -349,3 +349,96 @@
   <hr>
   <div class="row"><span>GST INCLUDED</span><span>16.75</span></div>
 </div>
+
+<!-- ============================================================================
+     A4, upright and turned. A supplier's invoice printed on a full sheet, which is how
+     concrete, plant hire and merchants' accounts arrive. Both are sized to the 1:1.414 of
+     a real sheet, and both are addressed to Yarvo, so the customer's name and, on the hire
+     invoice, Yarvo's own ABN sit on the page beside the supplier's: an ABN read off the
+     wrong block files the receipt against Yarvo itself.
+     ============================================================================ -->
+<style>
+  .sheet { box-sizing: border-box; padding: 40px 46px; }
+  .sheet.portrait { width: 720px; height: 1018px; }
+  .sheet.landscape { width: 1018px; height: 720px; font-size: 12px; }
+  .sheet .boxes { display: flex; gap: 40px; margin-top: 22px; }
+  .sheet .boxes > div { flex: 1; }
+  .sheet .label { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: .05em; }
+  .sheet .foot { margin-top: 28px; font-size: 11px; color: #444; }
+</style>
+
+<div class="receipt a4 sheet portrait" id="a4-portrait"
+     data-truth='{"supplier":"SEQ READYMIX PTY LTD","abn":"51318427605","date":"2026-11-12","total":1886.83,"gst":171.53,"reference":"7712045"}'>
+  <div class="head">
+    <div>
+      <div class="who">SEQ READYMIX PTY LTD</div>
+      <div>44 Quarry Road, Yatala QLD 4207</div>
+      <div>ABN 51 318 427 605</div>
+      <div>Phone (07) 3382 4410</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:18px;font-weight:bold">TAX INVOICE</div>
+      <div>Invoice No: 7712045</div>
+      <div>Invoice Date: 12/11/2026</div>
+      <div>Due Date: 12/12/2026</div>
+    </div>
+  </div>
+  <div class="boxes">
+    <div><div class="label">Bill to</div>
+      <div>Yarvo Pools Pty Ltd</div><div>Suite 3015, 32 Ross Street</div><div>Newstead QLD 4006</div></div>
+    <div><div class="label">Deliver to</div>
+      <div>Lot 214 Stockland Yarrabilba</div><div>Yarrabilba QLD 4207</div><div>Delivery docket 55102</div></div>
+  </div>
+  <table>
+    <tr><th>Description</th><th class="n">Qty</th><th class="n">Unit</th><th class="n">Amount</th></tr>
+    <tr><td>Concrete 25MPa 20mm slump 100</td><td class="n">4.2</td><td class="n">265.00</td><td class="n">1113.00</td></tr>
+    <tr><td>Line pump hire, first hour</td><td class="n">1</td><td class="n">480.00</td><td class="n">480.00</td></tr>
+    <tr><td>Short load fee</td><td class="n">1</td><td class="n">95.00</td><td class="n">95.00</td></tr>
+    <tr><td>Environmental levy</td><td class="n">4.2</td><td class="n">6.50</td><td class="n">27.30</td></tr>
+  </table>
+  <div class="totals">
+    <div class="row"><span>Subtotal (ex GST)</span><span>1715.30</span></div>
+    <div class="row"><span>GST 10%</span><span>171.53</span></div>
+    <div class="row grand"><span>TOTAL (inc GST)</span><span>$1,886.83</span></div>
+  </div>
+  <div class="foot">
+    <div>Payment terms: 30 days from invoice date. Please quote the invoice number with your payment.</div>
+    <div>EFT: SEQ Readymix Pty Ltd, BSB 064-118, Account 1072 3349</div>
+  </div>
+</div>
+
+<div class="receipt a4 sheet landscape" id="a4-landscape"
+     data-truth='{"supplier":"METRO PLANT HIRE PTY LTD","abn":"64093751813","date":"2026-11-20","total":2607.00,"gst":237.00,"reference":"HI-4471209"}'>
+  <div class="head">
+    <div>
+      <div class="who">METRO PLANT HIRE PTY LTD</div>
+      <div>9 Depot Street, Loganholme QLD 4129</div>
+      <div>ABN 64 093 751 813</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:18px;font-weight:bold">TAX INVOICE</div>
+      <div>Invoice No: HI-4471209</div>
+      <div>Invoice Date: 20/11/2026</div>
+      <div>Customer Order: PO-3318</div>
+    </div>
+  </div>
+  <div class="boxes">
+    <div><div class="label">Customer</div>
+      <div>Yarvo Pools Pty Ltd</div><div>ABN 96 685 754 394</div><div>Suite 3015, 32 Ross Street, Newstead QLD 4006</div></div>
+    <div><div class="label">Site</div>
+      <div>Lot 31 Jubilee Avenue</div><div>Redland Bay QLD 4165</div></div>
+  </div>
+  <table>
+    <tr><th>Item</th><th>Description</th><th>Hire start</th><th>Hire end</th><th class="n">Days</th><th class="n">Rate</th><th class="n">Ex GST</th><th class="n">GST</th><th class="n">Inc GST</th></tr>
+    <tr><td>EX05</td><td>5T excavator with buckets</td><td>17/11/2026</td><td>19/11/2026</td><td class="n">3</td><td class="n">420.00</td><td class="n">1260.00</td><td class="n">126.00</td><td class="n">1386.00</td></tr>
+    <tr><td>TT08</td><td>8T tipper truck</td><td>17/11/2026</td><td>18/11/2026</td><td class="n">2</td><td class="n">380.00</td><td class="n">760.00</td><td class="n">76.00</td><td class="n">836.00</td></tr>
+    <tr><td>PC01</td><td>Plate compactor</td><td>18/11/2026</td><td>19/11/2026</td><td class="n">2</td><td class="n">65.00</td><td class="n">130.00</td><td class="n">13.00</td><td class="n">143.00</td></tr>
+    <tr><td>DL01</td><td>Delivery and pick up</td><td></td><td></td><td class="n">1</td><td class="n">220.00</td><td class="n">220.00</td><td class="n">22.00</td><td class="n">242.00</td></tr>
+  </table>
+  <div class="totals">
+    <div class="row"><span>Subtotal (ex GST)</span><span>2370.00</span></div>
+    <div class="row"><span>GST</span><span>237.00</span></div>
+    <div class="row grand"><span>TOTAL (inc GST)</span><span>$2,607.00</span></div>
+  </div>
+  <div class="foot">Account terms 14 days. Damage waiver not taken on this hire.</div>
+</div>

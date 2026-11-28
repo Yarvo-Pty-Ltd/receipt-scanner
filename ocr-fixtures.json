@@ -2512,5 +2512,1027 @@
       }
     ],
     "meanConfidence": 67.7
+  },
+  "a4-portrait": {
+    "text": "SEQ READYMIX PTY LTD TAX INVOICE\n44 Quarry Road, Yatala QLD 4207 Invoice No: 7712045\nABN 51 318 427 605 Invoice Date: 12/11/2026\nPhone (07) 3382 4410 Due Date: 12/12/2026\nBILLTO DELIVER TO\nYarvo Pools Pty Ltd Lot 214 Stockland Yarrabilba\nSuite 3015, 32 Ross Street Yarrabilba QLD 4207\nNewstead QLD 4006 Delivery docket 55102\nDescription Qty Unit Amount\nConcrete 25MPa 20mm slump 100 4.2 265.00 1113.00\nLine pump hire, first hour 1 480.00 480.00\nShort load fee 1 95.00 95.00\nEnvironmental levy 4.2 6.50 27.30\nSubtotal (ex GST) 1715.30\nGST 10% 171.53\nTOTAL (inc GST) $1,886.83\nPayment terms: 30 days from invoice date. Please quote the invoice number with your payment.\nEFT: SEQ Readymix Pty Ltd, BSB 064-118, Account 1072 3349\n",
+    "words": [
+      {
+        "text": "SEQ",
+        "confidence": 91
+      },
+      {
+        "text": "READYMIX",
+        "confidence": 91
+      },
+      {
+        "text": "PTY",
+        "confidence": 96
+      },
+      {
+        "text": "LTD",
+        "confidence": 95
+      },
+      {
+        "text": "TAX",
+        "confidence": 62
+      },
+      {
+        "text": "INVOICE",
+        "confidence": 62
+      },
+      {
+        "text": "44",
+        "confidence": 96
+      },
+      {
+        "text": "Quarry",
+        "confidence": 96
+      },
+      {
+        "text": "Road,",
+        "confidence": 93
+      },
+      {
+        "text": "Yatala",
+        "confidence": 92
+      },
+      {
+        "text": "QLD",
+        "confidence": 96
+      },
+      {
+        "text": "4207",
+        "confidence": 96
+      },
+      {
+        "text": "Invoice",
+        "confidence": 96
+      },
+      {
+        "text": "No:",
+        "confidence": 96
+      },
+      {
+        "text": "7712045",
+        "confidence": 96
+      },
+      {
+        "text": "ABN",
+        "confidence": 96
+      },
+      {
+        "text": "51",
+        "confidence": 96
+      },
+      {
+        "text": "318",
+        "confidence": 96
+      },
+      {
+        "text": "427",
+        "confidence": 96
+      },
+      {
+        "text": "605",
+        "confidence": 96
+      },
+      {
+        "text": "Invoice",
+        "confidence": 96
+      },
+      {
+        "text": "Date:",
+        "confidence": 96
+      },
+      {
+        "text": "12/11/2026",
+        "confidence": 96
+      },
+      {
+        "text": "Phone",
+        "confidence": 96
+      },
+      {
+        "text": "(07)",
+        "confidence": 96
+      },
+      {
+        "text": "3382",
+        "confidence": 95
+      },
+      {
+        "text": "4410",
+        "confidence": 95
+      },
+      {
+        "text": "Due",
+        "confidence": 96
+      },
+      {
+        "text": "Date:",
+        "confidence": 96
+      },
+      {
+        "text": "12/12/2026",
+        "confidence": 96
+      },
+      {
+        "text": "BILLTO",
+        "confidence": 89
+      },
+      {
+        "text": "DELIVER",
+        "confidence": 95
+      },
+      {
+        "text": "TO",
+        "confidence": 95
+      },
+      {
+        "text": "Yarvo",
+        "confidence": 92
+      },
+      {
+        "text": "Pools",
+        "confidence": 96
+      },
+      {
+        "text": "Pty",
+        "confidence": 96
+      },
+      {
+        "text": "Ltd",
+        "confidence": 96
+      },
+      {
+        "text": "Lot",
+        "confidence": 96
+      },
+      {
+        "text": "214",
+        "confidence": 96
+      },
+      {
+        "text": "Stockland",
+        "confidence": 93
+      },
+      {
+        "text": "Yarrabilba",
+        "confidence": 91
+      },
+      {
+        "text": "Suite",
+        "confidence": 96
+      },
+      {
+        "text": "3015,",
+        "confidence": 96
+      },
+      {
+        "text": "32",
+        "confidence": 96
+      },
+      {
+        "text": "Ross",
+        "confidence": 95
+      },
+      {
+        "text": "Street",
+        "confidence": 96
+      },
+      {
+        "text": "Yarrabilba",
+        "confidence": 92
+      },
+      {
+        "text": "QLD",
+        "confidence": 95
+      },
+      {
+        "text": "4207",
+        "confidence": 96
+      },
+      {
+        "text": "Newstead",
+        "confidence": 96
+      },
+      {
+        "text": "QLD",
+        "confidence": 96
+      },
+      {
+        "text": "4006",
+        "confidence": 96
+      },
+      {
+        "text": "Delivery",
+        "confidence": 93
+      },
+      {
+        "text": "docket",
+        "confidence": 96
+      },
+      {
+        "text": "55102",
+        "confidence": 95
+      },
+      {
+        "text": "Description",
+        "confidence": 96
+      },
+      {
+        "text": "Qty",
+        "confidence": 96
+      },
+      {
+        "text": "Unit",
+        "confidence": 96
+      },
+      {
+        "text": "Amount",
+        "confidence": 96
+      },
+      {
+        "text": "Concrete",
+        "confidence": 93
+      },
+      {
+        "text": "25MPa",
+        "confidence": 91
+      },
+      {
+        "text": "20mm",
+        "confidence": 95
+      },
+      {
+        "text": "slump",
+        "confidence": 95
+      },
+      {
+        "text": "100",
+        "confidence": 95
+      },
+      {
+        "text": "4.2",
+        "confidence": 95
+      },
+      {
+        "text": "265.00",
+        "confidence": 95
+      },
+      {
+        "text": "1113.00",
+        "confidence": 96
+      },
+      {
+        "text": "Line",
+        "confidence": 96
+      },
+      {
+        "text": "pump",
+        "confidence": 95
+      },
+      {
+        "text": "hire,",
+        "confidence": 95
+      },
+      {
+        "text": "first",
+        "confidence": 95
+      },
+      {
+        "text": "hour",
+        "confidence": 96
+      },
+      {
+        "text": "1",
+        "confidence": 96
+      },
+      {
+        "text": "480.00",
+        "confidence": 96
+      },
+      {
+        "text": "480.00",
+        "confidence": 96
+      },
+      {
+        "text": "Short",
+        "confidence": 96
+      },
+      {
+        "text": "load",
+        "confidence": 95
+      },
+      {
+        "text": "fee",
+        "confidence": 96
+      },
+      {
+        "text": "1",
+        "confidence": 96
+      },
+      {
+        "text": "95.00",
+        "confidence": 96
+      },
+      {
+        "text": "95.00",
+        "confidence": 96
+      },
+      {
+        "text": "Environmental",
+        "confidence": 95
+      },
+      {
+        "text": "levy",
+        "confidence": 96
+      },
+      {
+        "text": "4.2",
+        "confidence": 95
+      },
+      {
+        "text": "6.50",
+        "confidence": 96
+      },
+      {
+        "text": "27.30",
+        "confidence": 96
+      },
+      {
+        "text": "Subtotal",
+        "confidence": 95
+      },
+      {
+        "text": "(ex",
+        "confidence": 96
+      },
+      {
+        "text": "GST)",
+        "confidence": 96
+      },
+      {
+        "text": "1715.30",
+        "confidence": 96
+      },
+      {
+        "text": "GST",
+        "confidence": 95
+      },
+      {
+        "text": "10%",
+        "confidence": 92
+      },
+      {
+        "text": "171.53",
+        "confidence": 95
+      },
+      {
+        "text": "TOTAL",
+        "confidence": 96
+      },
+      {
+        "text": "(inc",
+        "confidence": 96
+      },
+      {
+        "text": "GST)",
+        "confidence": 96
+      },
+      {
+        "text": "$1,886.83",
+        "confidence": 96
+      },
+      {
+        "text": "Payment",
+        "confidence": 96
+      },
+      {
+        "text": "terms:",
+        "confidence": 95
+      },
+      {
+        "text": "30",
+        "confidence": 95
+      },
+      {
+        "text": "days",
+        "confidence": 96
+      },
+      {
+        "text": "from",
+        "confidence": 96
+      },
+      {
+        "text": "invoice",
+        "confidence": 96
+      },
+      {
+        "text": "date.",
+        "confidence": 96
+      },
+      {
+        "text": "Please",
+        "confidence": 96
+      },
+      {
+        "text": "quote",
+        "confidence": 96
+      },
+      {
+        "text": "the",
+        "confidence": 96
+      },
+      {
+        "text": "invoice",
+        "confidence": 96
+      },
+      {
+        "text": "number",
+        "confidence": 96
+      },
+      {
+        "text": "with",
+        "confidence": 97
+      },
+      {
+        "text": "your",
+        "confidence": 96
+      },
+      {
+        "text": "payment.",
+        "confidence": 96
+      },
+      {
+        "text": "EFT:",
+        "confidence": 96
+      },
+      {
+        "text": "SEQ",
+        "confidence": 93
+      },
+      {
+        "text": "Readymix",
+        "confidence": 92
+      },
+      {
+        "text": "Pty",
+        "confidence": 96
+      },
+      {
+        "text": "Ltd,",
+        "confidence": 96
+      },
+      {
+        "text": "BSB",
+        "confidence": 96
+      },
+      {
+        "text": "064-118,",
+        "confidence": 96
+      },
+      {
+        "text": "Account",
+        "confidence": 96
+      },
+      {
+        "text": "1072",
+        "confidence": 96
+      },
+      {
+        "text": "3349",
+        "confidence": 96
+      }
+    ]
+  },
+  "a4-landscape": {
+    "text": "METRO PLANT HIRE PTY LTD TAX INVOICE\n9 Depot Street, Loganholme QLD 4129 Invoice No: HI-4471209\nABN 64 093 751 813 Invoice Date: 20/11/2026\nCustomer Order: PO-3318\nCUSTOMER SITE\nYarvo Pools Pty Ltd Lot 31 Jubilee Avenue\nABN 96 685 754 394 Redland Bay QLD 4165\nSuite 3015, 32 Ross Street, Newstead QLD 4006\nItem Description Hire start Hire end Days Rate Ex GST GST Inc GST\nEX05 5T excavator with buckets 17/11/2026 19/11/2026 3) 420.00 1260.00 126.00 1386.00\nTTO8 8T tipper truck 17/11/2026 18/11/2026 2 380.00 760.00 76.00 836.00\nPCO1 Plate compactor 18/11/2026 19/11/2026 2 65.00 130.00 13.00 143.00\nDLO1 Delivery and pick up 1 220.00 220.00 22.00 242.00\nSubtotal (ex GST) 2370.00\nGST 237.00\nTOTAL (inc GST) $2,607.00\nAccount terms 14 days. Damage waiver not taken on this hire.\n",
+    "words": [
+      {
+        "text": "METRO",
+        "confidence": 96
+      },
+      {
+        "text": "PLANT",
+        "confidence": 96
+      },
+      {
+        "text": "HIRE",
+        "confidence": 96
+      },
+      {
+        "text": "PTY",
+        "confidence": 96
+      },
+      {
+        "text": "LTD",
+        "confidence": 96
+      },
+      {
+        "text": "TAX",
+        "confidence": 68
+      },
+      {
+        "text": "INVOICE",
+        "confidence": 68
+      },
+      {
+        "text": "9",
+        "confidence": 96
+      },
+      {
+        "text": "Depot",
+        "confidence": 95
+      },
+      {
+        "text": "Street,",
+        "confidence": 95
+      },
+      {
+        "text": "Loganholme",
+        "confidence": 96
+      },
+      {
+        "text": "QLD",
+        "confidence": 96
+      },
+      {
+        "text": "4129",
+        "confidence": 96
+      },
+      {
+        "text": "Invoice",
+        "confidence": 95
+      },
+      {
+        "text": "No:",
+        "confidence": 92
+      },
+      {
+        "text": "HI-4471209",
+        "confidence": 92
+      },
+      {
+        "text": "ABN",
+        "confidence": 95
+      },
+      {
+        "text": "64",
+        "confidence": 95
+      },
+      {
+        "text": "093",
+        "confidence": 95
+      },
+      {
+        "text": "751",
+        "confidence": 96
+      },
+      {
+        "text": "813",
+        "confidence": 96
+      },
+      {
+        "text": "Invoice",
+        "confidence": 96
+      },
+      {
+        "text": "Date:",
+        "confidence": 96
+      },
+      {
+        "text": "20/11/2026",
+        "confidence": 96
+      },
+      {
+        "text": "Customer",
+        "confidence": 95
+      },
+      {
+        "text": "Order:",
+        "confidence": 92
+      },
+      {
+        "text": "PO-3318",
+        "confidence": 91
+      },
+      {
+        "text": "CUSTOMER",
+        "confidence": 96
+      },
+      {
+        "text": "SITE",
+        "confidence": 96
+      },
+      {
+        "text": "Yarvo",
+        "confidence": 87
+      },
+      {
+        "text": "Pools",
+        "confidence": 96
+      },
+      {
+        "text": "Pty",
+        "confidence": 96
+      },
+      {
+        "text": "Ltd",
+        "confidence": 96
+      },
+      {
+        "text": "Lot",
+        "confidence": 96
+      },
+      {
+        "text": "31",
+        "confidence": 96
+      },
+      {
+        "text": "Jubilee",
+        "confidence": 96
+      },
+      {
+        "text": "Avenue",
+        "confidence": 95
+      },
+      {
+        "text": "ABN",
+        "confidence": 95
+      },
+      {
+        "text": "96",
+        "confidence": 96
+      },
+      {
+        "text": "685",
+        "confidence": 95
+      },
+      {
+        "text": "754",
+        "confidence": 95
+      },
+      {
+        "text": "394",
+        "confidence": 96
+      },
+      {
+        "text": "Redland",
+        "confidence": 96
+      },
+      {
+        "text": "Bay",
+        "confidence": 96
+      },
+      {
+        "text": "QLD",
+        "confidence": 96
+      },
+      {
+        "text": "4165",
+        "confidence": 96
+      },
+      {
+        "text": "Suite",
+        "confidence": 96
+      },
+      {
+        "text": "3015,",
+        "confidence": 96
+      },
+      {
+        "text": "32",
+        "confidence": 96
+      },
+      {
+        "text": "Ross",
+        "confidence": 95
+      },
+      {
+        "text": "Street,",
+        "confidence": 96
+      },
+      {
+        "text": "Newstead",
+        "confidence": 96
+      },
+      {
+        "text": "QLD",
+        "confidence": 96
+      },
+      {
+        "text": "4006",
+        "confidence": 96
+      },
+      {
+        "text": "Item",
+        "confidence": 93
+      },
+      {
+        "text": "Description",
+        "confidence": 96
+      },
+      {
+        "text": "Hire",
+        "confidence": 96
+      },
+      {
+        "text": "start",
+        "confidence": 96
+      },
+      {
+        "text": "Hire",
+        "confidence": 95
+      },
+      {
+        "text": "end",
+        "confidence": 95
+      },
+      {
+        "text": "Days",
+        "confidence": 95
+      },
+      {
+        "text": "Rate",
+        "confidence": 96
+      },
+      {
+        "text": "Ex",
+        "confidence": 89
+      },
+      {
+        "text": "GST",
+        "confidence": 89
+      },
+      {
+        "text": "GST",
+        "confidence": 94
+      },
+      {
+        "text": "Inc",
+        "confidence": 96
+      },
+      {
+        "text": "GST",
+        "confidence": 96
+      },
+      {
+        "text": "EX05",
+        "confidence": 65
+      },
+      {
+        "text": "5T",
+        "confidence": 87
+      },
+      {
+        "text": "excavator",
+        "confidence": 95
+      },
+      {
+        "text": "with",
+        "confidence": 96
+      },
+      {
+        "text": "buckets",
+        "confidence": 96
+      },
+      {
+        "text": "17/11/2026",
+        "confidence": 96
+      },
+      {
+        "text": "19/11/2026",
+        "confidence": 95
+      },
+      {
+        "text": "3)",
+        "confidence": 74
+      },
+      {
+        "text": "420.00",
+        "confidence": 96
+      },
+      {
+        "text": "1260.00",
+        "confidence": 96
+      },
+      {
+        "text": "126.00",
+        "confidence": 96
+      },
+      {
+        "text": "1386.00",
+        "confidence": 96
+      },
+      {
+        "text": "TTO8",
+        "confidence": 76
+      },
+      {
+        "text": "8T",
+        "confidence": 92
+      },
+      {
+        "text": "tipper",
+        "confidence": 96
+      },
+      {
+        "text": "truck",
+        "confidence": 96
+      },
+      {
+        "text": "17/11/2026",
+        "confidence": 96
+      },
+      {
+        "text": "18/11/2026",
+        "confidence": 95
+      },
+      {
+        "text": "2",
+        "confidence": 96
+      },
+      {
+        "text": "380.00",
+        "confidence": 96
+      },
+      {
+        "text": "760.00",
+        "confidence": 96
+      },
+      {
+        "text": "76.00",
+        "confidence": 96
+      },
+      {
+        "text": "836.00",
+        "confidence": 96
+      },
+      {
+        "text": "PCO1",
+        "confidence": 49
+      },
+      {
+        "text": "Plate",
+        "confidence": 96
+      },
+      {
+        "text": "compactor",
+        "confidence": 96
+      },
+      {
+        "text": "18/11/2026",
+        "confidence": 96
+      },
+      {
+        "text": "19/11/2026",
+        "confidence": 95
+      },
+      {
+        "text": "2",
+        "confidence": 96
+      },
+      {
+        "text": "65.00",
+        "confidence": 96
+      },
+      {
+        "text": "130.00",
+        "confidence": 96
+      },
+      {
+        "text": "13.00",
+        "confidence": 96
+      },
+      {
+        "text": "143.00",
+        "confidence": 96
+      },
+      {
+        "text": "DLO1",
+        "confidence": 86
+      },
+      {
+        "text": "Delivery",
+        "confidence": 96
+      },
+      {
+        "text": "and",
+        "confidence": 96
+      },
+      {
+        "text": "pick",
+        "confidence": 96
+      },
+      {
+        "text": "up",
+        "confidence": 96
+      },
+      {
+        "text": "1",
+        "confidence": 96
+      },
+      {
+        "text": "220.00",
+        "confidence": 96
+      },
+      {
+        "text": "220.00",
+        "confidence": 96
+      },
+      {
+        "text": "22.00",
+        "confidence": 96
+      },
+      {
+        "text": "242.00",
+        "confidence": 96
+      },
+      {
+        "text": "Subtotal",
+        "confidence": 96
+      },
+      {
+        "text": "(ex",
+        "confidence": 96
+      },
+      {
+        "text": "GST)",
+        "confidence": 96
+      },
+      {
+        "text": "2370.00",
+        "confidence": 96
+      },
+      {
+        "text": "GST",
+        "confidence": 94
+      },
+      {
+        "text": "237.00",
+        "confidence": 96
+      },
+      {
+        "text": "TOTAL",
+        "confidence": 96
+      },
+      {
+        "text": "(inc",
+        "confidence": 96
+      },
+      {
+        "text": "GST)",
+        "confidence": 96
+      },
+      {
+        "text": "$2,607.00",
+        "confidence": 96
+      },
+      {
+        "text": "Account",
+        "confidence": 94
+      },
+      {
+        "text": "terms",
+        "confidence": 95
+      },
+      {
+        "text": "14",
+        "confidence": 96
+      },
+      {
+        "text": "days.",
+        "confidence": 95
+      },
+      {
+        "text": "Damage",
+        "confidence": 95
+      },
+      {
+        "text": "waiver",
+        "confidence": 96
+      },
+      {
+        "text": "not",
+        "confidence": 96
+      },
+      {
+        "text": "taken",
+        "confidence": 96
+      },
+      {
+        "text": "on",
+        "confidence": 96
+      },
+      {
+        "text": "this",
+        "confidence": 96
+      },
+      {
+        "text": "hire.",
+        "confidence": 96
+      }
+    ]
   }
 }

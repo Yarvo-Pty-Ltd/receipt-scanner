@@ -212,10 +212,15 @@ const TOTAL_LABEL = /\b[T1lI][O0A]TA[L1I]S?\b|\bAMOUNT\s+(?:DUE|PAYABLE)\b|\bBAL
    borrowed a neighbour's amount holds a figure printed once. PaddleOCR v6 small moved each amount
    on a Hungry Jack's docket up a row, "GST Tax" / "Take Away Total 4.35" / "47.85", and 4.35 went
    to accounts as the total while 47.85 was printed three times below it. A tie keeps the first. */
+/* An A4 invoice labels its total "TOTAL (inc GST)", "Total incl. GST" or "Invoice Total GST inclusive", which
+   said GST, so a full-sheet invoice was read with no total at all. The qualifier comes off before the test.
+   "GST INCLUDED IN TOTAL" is untouched: INCLUDED is not INC. */
+const INC_GST = /\(?\s*\b(?:inc|incl|including|inclusive(?:\s+of)?)\b\.?\s*(?:of\s+)?GST\s*\)?|\bGST\s+inclusive\b/gi;
+
 function findTotal(lines) {
   const found = [];
   for (const line of lines) {
-    if (!TOTAL_LABEL.test(line) || NOT_A_TOTAL.test(line)) continue;
+    if (!TOTAL_LABEL.test(line) || NOT_A_TOTAL.test(line.replace(INC_GST, ' '))) continue;
     const value = lastMoneyOn(line);
     if (value !== null && value > 0) found.push({ value, source: line });
   }
@@ -329,8 +334,15 @@ const DOCUMENT_LABEL = /\b(?:TAX\s+INVOICE|INVOICE|RECEIPT|STATEMENT|CREDIT\s+NO
    punctuation, so it comes off. */
 const EDGE_NOISE = [/^[^A-Za-z0-9]+/, /[^A-Za-z0-9)]+$/];
 
-function findSupplier(lines) {
+/* A word the reader gave almost no confidence is a mark it was guessing at, not print. The landscape A4
+   invoice cut out of a bench photograph read "NEE." at 0% off the strip of table above the sheet, and
+   that went up as the supplier. Only a line made of nothing else is passed over. */
+const NOISE_CONFIDENCE = 20;
+
+function findSupplier(lines, words = []) {
+  const noise = new Set((words ?? []).filter((w) => w?.confidence < NOISE_CONFIDENCE).map((w) => w.text));
   for (const line of lines.slice(0, 6)) {
+    if (noise.size && line.trim().split(/\s+/).every((t) => noise.has(t))) continue;
     const trimmed = EDGE_NOISE.reduce((s, re) => s.replace(re, ''),
       line.replace(DOCUMENT_LABEL, ' ').replace(/\s{2,}/g, ' ').trim()).trim();
     // A line that was only a label is not a name, and neither is one naming the customer.
@@ -534,8 +546,9 @@ function findItems(lines) {
    quantity times price does, to the cent, the line totals are taken from quantity times price:
    gutenye read the Ultrapost's $71.44 as 71.43 and 71.41, and Tesseract as 871.44. Nothing else is
    corrected. To the cent because that is how both figures are printed; a cash rounding line is off by
-   up to 2 cents and puts the list up for checking. Shared with combine.js. */
-export function settleItems(items, total) {
+   up to 2 cents and puts the list up for checking. Shared with combine.js. An A4 invoice prices its lines
+   before GST, so lines that add up to the total less its GST stand up too. */
+export function settleItems(items, total, gst = 0) {
   if (!items?.length) return { items: [], why: '' };
   const priced = (i) => (i.qty !== null && i.unit !== null ? Math.round(i.qty * i.unit * 100) / 100 : null);
   const sum = (list, value) => list.reduce((s, i) => s + (value(i) ?? NaN), 0);
@@ -547,7 +560,7 @@ export function settleItems(items, total) {
   let why = '';
   if (settled.some((i) => !i.code && i.coded !== false)) {
     why = 'A product code failed its check digit, so it was left blank. Read it off the docket.';
-  } else if (!(total > 0) || !same(sum(settled, (i) => i.line), total)) {
+  } else if (!(total > 0) || ![total, total - (gst || 0)].some((t) => same(sum(settled, (i) => i.line), t))) {
     why = 'The item lines do not add up to the total, so one of them was misread or missed.';
   } else if (settled.some((i) => priced(i) === null || !same(priced(i), i.line))) {
     why = "An item's quantity times its price does not match its line total, so one of them was misread.";
@@ -657,7 +670,13 @@ function findPlainItems(lines) {
     const amount = Number(`${m[1]}.${m[2]}`);
     // "+" is how the colour photo of the Yarrabilba docket read one "*".
     const marks = /^\s*(?:[x×](?=%))?[*+%\s]*/i.exec(words)[0];
-    items.push({ code: '', coded: false, taxable: marks.includes('%'), description: describe([words.slice(marks.length)]), qty: 1, unit: amount, line: amount });
+    /* An invoice's Qty and Unit columns, "Environmental levy 4.2 6.50 27.30": taken only when they multiply
+       out to the line total to the cent, so a figure in the description is never mistaken for them. */
+    const cols = /\s(\d+(?:\.\d+)?)\s+\$?(\d+\.\d{2})\s*$/.exec(words);
+    const qty = cols ? Number(cols[1]) : 0, unit = cols ? Number(cols[2]) : 0;
+    const fits = qty > 0 && Math.round(qty * unit * 100) === Math.round(amount * 100);
+    items.push({ code: '', coded: false, taxable: marks.includes('%'), qty: fits ? qty : 1, unit: fits ? unit : amount, line: amount,
+                 description: describe([words.slice(marks.length, fits ? cols.index : undefined)]) });
   }
   return { items, units };
 }
@@ -714,7 +733,7 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
   const reference = docket || labelled;
   const known = suppliers.find((k) => k.abn === abn)?.supplier;
   const named = abn ? '' : namedSupplier(lines, suppliers);
-  const supplier = known ?? (named || findSupplier(lines));
+  const supplier = known ?? (named || findSupplier(lines, words));
   const read = storeLine?.name ?? findStore(lines, SUPPLIERS[abn], supplier);
   const store = recallStore(read, supplier, filed) || read;
   const coded = findItems(lines);
@@ -723,7 +742,7 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
   const fromItems = totalFromItems(lines, settleItems(listed, labelledTotal.value ?? 0).items, labelledTotal.value);
   const total = fromItems === null ? labelledTotal : { value: fromItems, source: '' };
   const gst = findGst(lines, total.value);
-  const { items, why: settledWhy } = settleItems(listed, total.value ?? 0);
+  const { items, why: settledWhy } = settleItems(listed, total.value ?? 0, gst.value ?? 0);
   // "Total for 7 items" counts what was bought, so the quantities have to come to it as well.
   const unitsWhy = plain.units && items.reduce((n, i) => n + (i.qty ?? 0), 0) !== plain.units
     ? `The docket says ${plain.units} items and the lines read come to a different count, so one was misread or missed.` : '';

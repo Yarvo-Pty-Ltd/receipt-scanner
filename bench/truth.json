@@ -102,5 +102,21 @@
     "total": 184.2,
     "gst": 16.75,
     "reference": "4471-0088-2210"
+  },
+  "a4-portrait": {
+    "supplier": "SEQ READYMIX PTY LTD",
+    "abn": "51318427605",
+    "date": "2026-11-12",
+    "total": 1886.83,
+    "gst": 171.53,
+    "reference": "7712045"
+  },
+  "a4-landscape": {
+    "supplier": "METRO PLANT HIRE PTY LTD",
+    "abn": "64093751813",
+    "date": "2026-11-20",
+    "total": 2607,
+    "gst": 237,
+    "reference": "HI-4471209"
   }
 }

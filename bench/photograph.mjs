@@ -77,6 +77,8 @@ export const POSES = {
   'low-light':      { fill: 0.72, top: 1,    bottom: 0.9,  left: 1,    right: 1,    turn: -3 },
   'soft-focus':     { fill: 0.70, top: 0.9,  bottom: 1,    left: 0.95, right: 1,    turn: 5 },
   'crumpled':       { fill: 0.66, top: 1,    bottom: 1,    left: 1,    right: 0.88, turn: -12 },
+  'a4-portrait':    { fill: 0.88, top: 0.94, bottom: 1,    left: 1,    right: 1,    turn: 2 },
+  'a4-landscape':   { fill: 0.86, top: 1,    bottom: 1,    left: 0.94, right: 1,    turn: -3 },
 };
 
 /**

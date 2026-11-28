@@ -521,5 +521,38 @@ const read = (name) => parseReceipt(fixtures[name].text, fixtures[name].words);
   ok('history: a filed ABN that fails its checksum is ignored', r5.supplier === 'Coles', r5.supplier);
 }
 
+/* ================================================================ A4 invoices
+   Two full-sheet supplier invoices from bench/receipts.html as Tesseract read them. Before 2026-11-29 both
+   came back with no total: "TOTAL (inc GST)" says GST, and a line saying GST was never a total. */
+{
+  const r = read('a4-portrait');
+  ok('A4 upright: the total is the TOTAL (inc GST) line', r.total === 1886.83, String(r.total));
+  ok('A4 upright: GST, ABN, reference and date', r.gst === 171.53 && r.abn === '51318427605' && r.reference === '7712045'
+     && r.date === '2026-11-12', JSON.stringify([r.gst, r.abn, r.reference, r.date]));
+  ok('A4 upright: the Qty and Unit columns are read where they multiply out',
+     r.items.length === 4 && r.items[0].qty === 4.2 && r.items[0].unit === 265 && r.items[0].description === 'Concrete 25MPa 20mm slump 100',
+     JSON.stringify(r.items[0]));
+  ok('A4 upright: item lines priced before GST add up to the total less GST, so they are not flagged',
+     !r.check.includes('items'), JSON.stringify(r.why));
+
+  const l = read('a4-landscape');
+  ok('A4 landscape: the total is the TOTAL (inc GST) line', l.total === 2607 && l.gst === 237, `${l.total} ${l.gst}`);
+  ok("A4 landscape: the ABN is the supplier's, not Yarvo's printed under Customer", l.abn === '64093751813', l.abn);
+  ok('A4 landscape: the invoice date, not a hire date in the table', l.date === '2026-11-20' && l.reference === 'HI-4471209',
+     `${l.date} ${l.reference}`);
+}
+{
+  const t2 = (text) => parseReceipt(text, []);
+  ok('a total labelled "incl. GST" or "GST inclusive" is still the total',
+     t2('A SUPPLIER\nTotal incl. GST $110.00').total === 110 && t2('A SUPPLIER\nInvoice Total GST inclusive 110.00').total === 110);
+  ok('"Total ex GST" is still not the total', t2('A SUPPLIER\nTotal ex GST 100.00\nTotal 110.00').total === 110);
+  // The landscape A4 sheet cut out of a bench photograph: the strip of table above it read "NEE." at 0%.
+  const edge = parseReceipt('NEE.\nMETRO PLANT HIRE PTY LTD TAX INVOICE\nTOTAL $2,607.00',
+                            [{ text: 'NEE.', confidence: 0 }, { text: 'METRO', confidence: 96 }]);
+  ok('A4 landscape: a top line the reader gave 0% is not the supplier', edge.supplier === 'METRO PLANT HIRE PTY LTD', edge.supplier);
+  const sure = parseReceipt('ALDI\nTOTAL $5.00', [{ text: 'ALDI', confidence: 90 }]);
+  ok('a short name the reader is sure of still is', sure.supplier === 'ALDI', sure.supplier);
+}
+
 console.log(bad ? `\nparser FAILED: ${bad} of ${n}` : `\nparser ok: ${n} of ${n}`);
 assert.equal(bad, 0, `${bad} parser checks failed`);
