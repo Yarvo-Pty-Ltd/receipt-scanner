@@ -384,6 +384,10 @@ send a password.
 apart from Safari's, so the address it is added from is the only way the code reaches it, and
 without a `start_url` the app opens at that address.
 
+Icons live in `public/assets/icons/`: `icon-1024.png` is the master and the others are cut from
+it. The art came from Codex imagegen with the Box Stock icon as its style reference, and the
+wordmark on it is the site's own Inter Tight 700 in `#008A8A`, as on Box Stock.
+
 ### Change the code
 
 Anyone with the link has the code, and with it can write to `receipts-data`. The history keeps
