@@ -162,7 +162,9 @@ export function planFiling({ paths, index }, payload, now = new Date()) {
   ].filter(Boolean);
 
   const message = `${ref} ${r.supplier} ${money2(r.total)}\n\n${r.category}, ${r.payment}${r.job ? `, ${r.job}` : ''}, purchased by ${r.purchasedBy}`;
-  return { ref, vendor, folder, files, message };
+  // Every supplier on file with its ABN, for the reader to name the next docket from.
+  const known = index_.filter((e) => e.abn).map(({ supplier, abn }) => ({ supplier, abn }));
+  return { ref, vendor, folder, files, message, known };
 }
 
 const money2 = (v) => Number(v).toFixed(2);
@@ -179,7 +181,7 @@ export async function fileReceipt(io, payload, { tries = 5, now = () => new Date
     if (plan.duplicate) return { duplicate: plan.duplicate };
     try {
       await io.commit({ head: snap.head, tree: snap.tree, files: plan.files, message: plan.message });
-      return { ref: plan.ref, vendor: plan.vendor, folder: plan.folder, retried: t - 1 };
+      return { ref: plan.ref, vendor: plan.vendor, folder: plan.folder, known: plan.known, retried: t - 1 };
     } catch (e) {
       if (!e?.conflict || t >= tries) throw e;
       await new Promise((r) => setTimeout(r, retryDelay ?? 400 * t));

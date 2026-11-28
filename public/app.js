@@ -32,6 +32,9 @@ const REMEMBER = 'yarvo.receipt.person';
 const JOBS = 'yarvo.receipt.jobs';
 const PENDING = 'yarvo.receipt.pending';
 const KEY = 'yarvo.receipt.key';
+// Suppliers already filed, with their ABNs, kept from the last filing: the reader recalls an ABN it only
+// half read, and names a supplier the way it was filed before.
+const FILED = 'yarvo.receipt.suppliers';
 
 let capture = null;   // { dataUrl, mediaType, name }
 let session = null;   // the open camera, while the scan stage is up
@@ -362,7 +365,7 @@ async function read() {
 
   const readOnce = async (dataUrl) => {
     const { text, words } = await readImage(dataUrl, say_);
-    return parseReceipt(text, words);
+    return parseReceipt(text, words, { filed: store.get(FILED, []) });
   };
 
   /* Climb the ladder: read the gently touched-up image, and only reach for a stronger
@@ -407,7 +410,8 @@ function showItems(list) {
     const sum = document.createElement('b');
     sum.textContent = `${item.qty ?? '?'} × ${amount(item.unit)} = ${amount(item.line)}`;
     const code = document.createElement('small');
-    code.textContent = item.code || 'Code not read';
+    // A supermarket line has no code at all, which is not the same as one that failed its check digit.
+    code.textContent = item.code || (item.coded === false ? '' : 'Code not read');
     // Each item carries its own category. The first pick fills every item still blank, so a docket of
     // one kind of thing is one tap and a mixed one is a tap per odd one out.
     const pick = document.createElement('select');
@@ -594,6 +598,7 @@ async function deliver(payload, held) {
       store.set(JOBS, jobs);
       fillJobs();
     }
+    if (filed.known) store.set(FILED, filed.known);
     sent(payload.receipt, filed);
   } catch (err) {
     if (err.noToken || err.badToken) $('key-setup').open = true;

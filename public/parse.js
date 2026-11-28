@@ -79,7 +79,40 @@ const YARVO_ABN = '96685754394';
 const SUPPLIERS = {
   '26008672179': 'Bunnings Warehouse',   // Bunnings Group Limited, off the Mt Gravatt docket
   '25008747073': "Hungry Jack's",        // Hungry Jack's Pty Ltd, off the Mt Gravatt North docket
+  '45004189708': 'Coles',                // Coles Supermarkets Australia Pty Ltd, off the Yarrabilba docket
 };
+
+/* An ABN whose leading digits the engine lost. Coles prints "Tax Invoice ABN: 45 004 189 708" in a
+   small thin face at the very top, and both photos of the Yarrabilba docket came back
+   "ABN i 004 189 708": nine digits, which fail the checksum and were rightly refused. The tail that
+   did come through is matched against the ABNs this phone already knows, from the table above and
+   from every receipt it has filed, which carry whatever a person typed in. Nine digits or more, and
+   exactly one known ABN ending in them, or nothing is filled: any eleven digits pass the checksum one
+   time in 89, but a tail of nine matching a known supplier by chance is one in a billion per supplier.
+   A recalled ABN is still put up for checking, because the evidence is the tail, not the whole. */
+const ABN_TAIL = 9;
+
+function recallAbn(text, known) {
+  for (const [, after] of String(text).matchAll(/\bABN\b[^\n\d]{0,4}([\d \t]{8,20})/gi)) {
+    const tail = after.replace(/\s/g, '');
+    if (tail.length < ABN_TAIL || tail.length > 10) continue;
+    const hits = [...new Set(known.map((k) => k.abn))].filter((abn) => abn.endsWith(tail));
+    if (hits.length === 1) return { abn: hits[0], digits: tail.length };
+  }
+  return null;
+}
+
+/* Every supplier this phone can name by ABN: the table above, then the receipts already filed, so a
+   supplier typed in once is named the same way, and filed in the same vendor folder, every time after.
+   `filed` is [{ supplier, abn }], from the receipts repo's index. */
+function knownSuppliers(filed) {
+  const list = Object.entries(SUPPLIERS).map(([abn, supplier]) => ({ abn, supplier }));
+  for (const f of Array.isArray(filed) ? filed : []) {
+    const abn = String(f?.abn ?? '').replace(/\s/g, '');
+    if (abn.length === 11 && validAbn(abn) && f.supplier && !list.some((k) => k.abn === abn)) list.push({ abn, supplier: String(f.supplier) });
+  }
+  return list;
+}
 
 function findAbn(text) {
   // Tesseract spaces ABNs as printed, so accept spacing anywhere inside the eleven.
@@ -153,8 +186,9 @@ function toIso(day, month, year) {
 const NOT_A_TOTAL = /SUB\s*-?\s*TOTA[L1I]|GST|TAX|CHANGE|TENDER|CASH|ROUNDING|SAVINGS|POINTS/i;
 // The L can come back as a 1 or an I: ppu-paddle-ocr read a Bunnings docket's "Total $270.44"
 // as "Tota1 $270.44" and found no total at all. The T and O go too: Tesseract read a Hungry
-// Jack's card slip's "TOTAL $ 47.85" as "10TAL" on one photo and "TaTAL" on another.
-const TOTAL_LABEL = /\b[T1][O0A]TA[L1I]S?\b|\bAMOUNT\s+(?:DUE|PAYABLE)\b|\bBALANCE\s+DUE\b/i;
+// Jack's card slip's "TOTAL $ 47.85" as "10TAL" on one photo and "TaTAL" on another, and a Coles
+// docket's "Total for 7 items: $27.10" as "lotal for 7 items".
+const TOTAL_LABEL = /\b[T1lI][O0A]TA[L1I]S?\b|\bAMOUNT\s+(?:DUE|PAYABLE)\b|\bBALANCE\s+DUE\b/i;
 
 /* Every total line, and when they disagree the amount printed most often on the docket. A
    docket prints its total on the total line, the card line and the card slip; a total line that
@@ -365,7 +399,7 @@ function findStore(lines, known, supplier) {
    12 of them, and every one of the 12 failed it. */
 const ITEM_START = /^[^A-Za-z0-9]*(?:[A-Za-z]\s+)?(\d{12,14})\s+(?=\S*[A-Za-z])(.+)$/;
 // "5 @ SubTotal: $270.44" ends the items. Tesseract read it once as "Sublotan".
-const ITEM_END = /\bSU[BD]\s*-?\s*[TL][O0]?[TL]A|\b[T1][O0A]TA[L1I]/i;
+const ITEM_END = /\bSU[BD]\s*-?\s*[TL][O0]?[TL]A|\b[T1lI][O0A]TA[L1I]/i;
 /* "4 @ $17.86". The readers turned the @ into a 0, a d or nothing, and the dollar sign into an S. Some
    separator is required, or Tesseract's "4817.86" reads as 481 at 7.86. */
 const QTY = /^[^A-Za-z0-9$]*(?:[A-Za-z]\s+)?(\d{1,4})(?:\s*[^\s\d$.,]\s*|\s+0\s+|\s+)[$sS]?\s*(\d+(?:,\d{3})*\.\d{2})(?!\d)/;
@@ -433,7 +467,7 @@ export function settleItems(items, total) {
     : items;
 
   let why = '';
-  if (settled.some((i) => !i.code)) {
+  if (settled.some((i) => !i.code && i.coded !== false)) {
     why = 'A product code failed its check digit, so it was left blank. Read it off the docket.';
   } else if (!(total > 0) || !same(sum(settled, (i) => i.line), total)) {
     why = 'The item lines do not add up to the total, so one of them was misread or missed.';
@@ -443,25 +477,131 @@ export function settleItems(items, total) {
   return { items: settled, why };
 }
 
-/* ---------------------------------------------------------------- the parse */
-export function parseReceipt(text, words = []) {
-  const lines = String(text ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+/* ---------------------------------------------------------------- supermarket dockets
+   Coles prints no product codes, so none of the above finds its items, and its reference is a receipt
+   number too short for findReference. The Yarrabilba docket, as Tesseract read it on the phone:
 
-  const abn = findAbn(String(text ?? ''));
+     tore: 4784 - CS YARRABILBA
+     Register: 116 Receipt: 442              <- printed 4422, last digit lost
+     Description $
+     COLES WATER 12X600ML 12PACK 5 60        <- printed 5.60
+     *%POWLRADE BERRY [CE 600ML 4.60
+     2 @ $2.30 EACH
+     lotal for 7 items: \ $27.10
+     ...
+     11111264784116442200                    <- under the barcode: 1, 111126, 4784, 116, 4422, 00
+
+   The store line is a number, a dash and the name. The number under the barcode is printed large and
+   comes through whole: the date as DDMMYY, the store number, the register and the receipt number. */
+const STORE_LINE = /:\s*(\d{3,5})\s*-\s*(?:CS\s+)?([A-Za-z][A-Za-z .'-]{2,40})$/;
+const REGISTER = /\bReg(?:ister)?\b\s*:?\s*(\d{1,4})\b/i;
+
+function findStoreLine(lines) {
+  for (const line of lines.slice(0, 8)) {
+    const m = STORE_LINE.exec(line.trim());
+    if (m) return { number: m[1], name: m[2].trim() };
+  }
+  return null;
+}
+
+/* The docket's own number, read off the barcode line and confirmed by two things printed above it: the
+   store number and the register must both appear in it, side by side, and the four digits after them are
+   the receipt number. Without both witnesses nothing is taken, so a phone number or a card reference
+   cannot pass for it. */
+function findDocketNumber(lines, storeNo, register) {
+  if (!storeNo || !register) return '';
+  const key = `${storeNo}${register}`;
+  for (const line of lines) {
+    for (const [run] of line.matchAll(/\d{16,24}/g)) {
+      const at = run.indexOf(key);
+      const receipt = at < 0 ? '' : run.slice(at + key.length, at + key.length + 4);
+      if (/^\d{4}$/.test(receipt)) return `${storeNo}/${register}/${receipt}`;
+    }
+  }
+  return '';
+}
+
+/* Item lines with no product code: a description with its amount at the end, and "2 @ $2.30 EACH" under it
+   when more than one was bought. Taken from the line after the column heading ("Description $") down to the
+   total. Tesseract dropped the decimal point from "5.60" and returned "5 60", so a final pair of digits
+   after a space is cents, but only on these lines, where the total checks the sum. The * and % in front
+   mark specials and taxable items and come off. */
+const COLUMN_HEADING = /^\W*Descr?iption\b/i;
+const ENDING_AMOUNT = /(?:^|\s)\$?(\d{1,5})(?:[.,]|\s)(\d{2})\s*$/;
+const UNITS = /\bfor\s+(\d{1,3})\s+items?\b/i;
+
+function findPlainItems(lines) {
+  const from = lines.findIndex((l) => COLUMN_HEADING.test(l));
+  if (from < 0) return { items: [], units: null };
+  const items = [];
+  let units = null;
+  for (let i = from + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (ITEM_END.test(line)) { units = Number(UNITS.exec(line)?.[1] ?? NaN) || null; break; }
+    const q = QTY.exec(line);
+    if (q && items.length && /EACH|@/i.test(line)) {
+      const last = items[items.length - 1];
+      last.qty = Number(q[1]);
+      last.unit = num(q[2]);
+      continue;
+    }
+    const m = ENDING_AMOUNT.exec(line);
+    const words = m ? line.slice(0, m.index) : '';
+    if (!m || !/[A-Za-z]{3}/.test(words)) continue;
+    const amount = Number(`${m[1]}.${m[2]}`);
+    const marks = /^\s*(?:[x×](?=%))?[*%\s]*/i.exec(words)[0];
+    items.push({ code: '', coded: false, taxable: marks.includes('%'), description: describe([words.slice(marks.length)]), qty: 1, unit: amount, line: amount });
+  }
+  return { items, units };
+}
+
+/* A docket that marks its taxable lines ("% = Taxable items" on Coles) says exactly what its GST should be:
+   one eleventh of those lines. The Yarrabilba docket's GST is 1.95 on a 27.10 total because the water
+   is GST free, which the total alone calls a disagreement; its four % lines come to 21.50, and 21.50 / 11
+   is 1.95 to the cent. Only when the lines also add up to the total, so none was missed. */
+const TAXABLE_LEGEND = /%\s*=\s*Taxable/i;
+
+function taxableGst(lines, items, total) {
+  if (!items.length || !lines.some((l) => TAXABLE_LEGEND.test(l))) return null;
+  const sum = (list) => list.reduce((s, i) => s + (i.line ?? NaN), 0);
+  if (!(Math.abs(sum(items) - total) < 0.005)) return null;
+  return sum(items.filter((i) => i.taxable)) / 11;
+}
+
+/* ---------------------------------------------------------------- the parse */
+/* `filed` is [{ supplier, abn }] from receipts already filed (the receipts repo's index, which the phone
+   keeps after each filing), so an ABN or a name typed in once is recalled after. */
+export function parseReceipt(text, words = [], { filed = [] } = {}) {
+  const lines = String(text ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const suppliers = knownSuppliers(filed);
+
+  const proved = findAbn(String(text ?? ''));
+  const recalled = proved ? null : recallAbn(text, suppliers);
+  const abn = proved || recalled?.abn || '';
   const date = findDate(lines);
   const time = findTime(lines, date.source);
   const total = findTotal(lines);
   const gst = findGst(lines, total.value);
-  const reference = findReference(lines);
-  const known = SUPPLIERS[abn];
+  const storeLine = findStoreLine(lines);
+  const labelled = findReference(lines);
+  const docket = labelled ? '' : findDocketNumber(lines, storeLine?.number, REGISTER.exec(lines.slice(0, 12).join('\n'))?.[1]);
+  const reference = labelled || docket;
+  const known = suppliers.find((k) => k.abn === abn)?.supplier;
   const supplier = known ?? findSupplier(lines);
-  const store = findStore(lines, known, supplier);
-  const { items, why: itemsWhy } = settleItems(findItems(lines), total.value ?? 0);
+  const store = storeLine?.name ?? findStore(lines, SUPPLIERS[abn], supplier);
+  const coded = findItems(lines);
+  const plain = coded.length ? { items: [], units: null } : findPlainItems(lines);
+  const { items, why: settledWhy } = settleItems(coded.length ? coded : plain.items, total.value ?? 0);
+  // "Total for 7 items" counts what was bought, so the quantities have to come to it as well.
+  const unitsWhy = plain.units && items.reduce((n, i) => n + (i.qty ?? 0), 0) !== plain.units
+    ? `The docket says ${plain.units} items and the lines read come to a different count, so one was misread or missed.` : '';
+  const itemsWhy = settledWhy || unitsWhy;
 
   const confidence = {
     // A passing checksum is proof, not an estimate, so a validated ABN is certain even
-    // when the OCR was unsure of the digits. A name taken from it inherits that.
-    abn: abn ? 100 : null,
+    // when the OCR was unsure of the digits. A name taken from it inherits that. A recalled
+    // one rests on its tail and is checked by a person.
+    abn: proved ? 100 : null,
     date: confidenceOf(date.source, words),
     total: total.value === null ? null : confidenceOf(total.value.toFixed(2), words),
     gst: gst.value === null ? null : confidenceOf(gst.value.toFixed(2), words),
@@ -472,8 +612,9 @@ export function parseReceipt(text, words = []) {
   // A GST-inclusive total carries one eleventh in tax. When the two figures agree to the
   // cent they corroborate each other, which is stronger evidence than either word's
   // confidence score, so neither gets flagged.
+  const owed = total.value !== null && !coded.length ? taxableGst(lines, items, total.value) : null;
   const corroborated = total.value !== null && gst.value !== null && gst.value > 0
-    && Math.abs(gst.value - total.value / 11) <= 0.02;
+    && (Math.abs(gst.value - total.value / 11) <= 0.02 || (owed !== null && Math.abs(gst.value - owed) <= 0.01));
   if (corroborated) { confidence.total = 100; confidence.gst = 100; }
 
   const check = [];
@@ -486,6 +627,15 @@ export function parseReceipt(text, words = []) {
   // is the field the engine misread on both test receipts, at a confidence indistinguishable
   // from figures it got right. Confirming it is the only check that works.
   if (date.iso) flag('date', 'Nothing on a receipt checks its date, so read this one off the paper.');
+
+  if (recalled) {
+    flag('abn', `Only the last ${recalled.digits} digits of the ABN came through. They match the ABN on file for ${known}, so the rest was filled in from that. Check it against the docket.`);
+  }
+  // A reference taken from the barcode number was confirmed by the store and register, but the receipt
+  // number printed beside "Receipt:" is what a person would compare.
+  if (docket) {
+    flag('reference', 'The reference is the store, register and receipt number, read off the number under the barcode. Check the receipt number against the docket.');
+  }
 
   // The money pair failing to agree means at least one digit is wrong somewhere.
   if (total.value !== null && gst.value > 0 && !corroborated) {

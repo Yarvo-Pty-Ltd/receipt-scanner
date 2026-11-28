@@ -363,5 +363,60 @@ const read = (name) => parseReceipt(fixtures[name].text, fixtures[name].words);
   ok('and a store ending in a plain number keeps it', numbered === 'MT GRAVATT 10', numbered);
 }
 
+/* ================================================================ Coles, the first phone filing
+   Both photos the phone filed for the Yarrabilba docket of 2026-11-11, read by tesseract.js as the phone
+   reads them. Card digits, the auth code, the terminal and the manager's name are scrubbed. */
+{
+  const both = ['real-coles/bw', 'real-coles/colour'].map((k) => read(k));
+  const all = (f) => both.every(f);
+  const seen = (f) => both.map(f).join(' | ');
+  ok('coles: the ABN is recalled from its last 9 digits on both readings, supplier Coles, flagged',
+     all((r) => r.abn === '45004189708' && r.supplier === 'Coles' && r.check.includes('abn') && /last 9 digits/.test(r.why.abn)),
+     seen((r) => `${r.abn} ${r.supplier} ${r.check}`));
+  ok('coles: total 27.10 on both, from "lotal for 7 items"', all((r) => r.total === 27.1), seen((r) => r.total));
+  ok('coles: reference 4784/116/4422 on both, off the barcode number with Receipt: read short',
+     all((r) => r.reference === '4784/116/4422' && r.check.includes('reference')), seen((r) => r.reference));
+  ok('coles: store YARRABILBA on both, from the numbered store line', all((r) => r.store === 'YARRABILBA'), seen((r) => r.store));
+  const units = (r) => r.items.reduce((s, i) => s + i.qty, 0);
+  const lineSum = (r) => Math.round(r.items.reduce((s, i) => s + i.line, 0) * 100) / 100;
+  ok('coles: items 5 lines, 7 units, adding to 27.10 on both',
+     all((r) => r.items.length === 5 && units(r) === 7 && lineSum(r) === 27.1 && !r.check.includes('items')),
+     seen((r) => `${r.items.length} lines ${units(r)} units ${lineSum(r)} ${r.why.items ?? ''}`));
+  ok('coles: the Powerade lines carry 2 @ 2.30 from the line under them',
+     all((r) => r.items.filter((i) => i.qty === 2 && i.unit === 2.3 && i.line === 4.6).length === 2));
+  ok('coles: a supermarket line with no product code is not called a failed check digit',
+     all((r) => r.items.every((i) => i.code === '' && i.coded === false)));
+  // GST is on the % lines only: 21.50 / 11 = 1.95. The black and white reading kept every % mark and
+  // confirms it; the colour reading lost one, so it cannot, and says the pair need checking.
+  ok('coles: GST 1.95 is confirmed by the taxable lines where every % mark came through',
+     both[0].gst === 1.95 && both[0].corroborated && !both[0].check.includes('gst')
+     && both[1].gst === 1.95 && !both[1].corroborated && both[1].check.includes('gst'),
+     seen((r) => `${r.gst} ${r.corroborated}`));
+  ok('coles: "Total Savings $21.20" is never the total', all((r) => r.total !== 21.2));
+}
+
+/* ================================================================ recalling suppliers from what was filed */
+{
+  const t = (text, filed) => parseReceipt(text, [], { filed });
+  const reece = [{ supplier: 'Reece Plumbing', abn: '41222333480' }];
+  const r1 = t('REECE PTY LTD\nTAX INVOICE ABN 1 222 333 480\n01/09/2026\nTOTAL 110.00\nGST 10.00', reece);
+  ok('history: recalled from a filed receipt, with the name it was filed under',
+     r1.abn === '41222333480' && r1.supplier === 'Reece Plumbing' && r1.check.includes('abn'), `${r1.abn} ${r1.supplier}`);
+  const r2 = t('REECE PTY LTD\nABN 41 222 333 480\n01/09/2026\nTOTAL 110.00', reece);
+  ok('history: a whole ABN that passes takes the filed name and is not flagged',
+     r2.supplier === 'Reece Plumbing' && !r2.check.includes('abn'), `${r2.supplier} ${r2.check}`);
+  /* Two valid ABNs that share their last nine digits. The checksum weighs the first two digits 10 and 1
+     after taking 1 off the first, so leading 10 and 99 are 89 apart and land on the same remainder: any
+     tail valid after 10 is valid after 99 too. The tail cannot say which, so nothing is filled. */
+  const tail = [...Array(2000).keys()].map((i) => String(100000000 + i * 7919).slice(-9)).find((x) => validAbn(`10${x}`));
+  const r3 = t(`SOMEONE\nABN ${tail}\nTOTAL 5.50`, [{ supplier: 'One', abn: `10${tail}` }, { supplier: 'Two', abn: `99${tail}` }]);
+  ok('history: an ambiguous tail fills nothing',
+     validAbn(`10${tail}`) && validAbn(`99${tail}`) && r3.abn === '' && !r3.check.includes('abn'), `${tail} -> ${r3.abn}`);
+  const r4 = t('SOMEONE\nABN 004 189 70\nTOTAL 5.50', []);
+  ok('history: eight digits are too few to recall from', r4.abn === '', r4.abn);
+  const r5 = t('SOMEONE\nABN 45 004 189 708\nTOTAL 5.50', [{ supplier: 'Bogus', abn: '12345678901' }]);
+  ok('history: a filed ABN that fails its checksum is ignored', r5.supplier === 'Coles', r5.supplier);
+}
+
 console.log(bad ? `\nparser FAILED: ${bad} of ${n}` : `\nparser ok: ${n} of ${n}`);
 assert.equal(bad, 0, `${bad} parser checks failed`);

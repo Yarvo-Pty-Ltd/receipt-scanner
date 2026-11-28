@@ -472,5 +472,2045 @@
   "real-bunnings/scanner-3/tesseract": {
     "text": "J\nZ2UN I In cS\nMT GRAVATT\nBUNN TINGS GRUP LIHITED 4\nABN 26 008 672 119\nPh: (07) 3650 4100\nFri [A Hig\nInvoice Hunber Details: [I4FD DE\nAccount Nunber: 100200300\nYARD poor pry LTD\n4/20 SAMPLE COURT\nEXAMPLE PARK QLD\nSAM CREW\nPowerPass Sale k\n*%* TAX INVOICE **\nOrder Hunber:\nJob Nunber: 92 EXAMPLE STREET\n1692210161954 OUTDOOR SURFACE CLEANER RYOBI ¢\n16U SKIN 0SC1800\n1@ $199.00 $199.00\n9312261107567 FENCE POST STEEL ULTRAPOST\n160CH PREMIUM BLACK 10756\n4817.86 5,08 DISC 871.41\n5 ( SubTotal: $270.44\nTotal 270.44\nGST THCLUDED IN THE TOTAL ¥ $24.50 |\nPouerPass $270.44\nCARD NO: 900000-100\nRounding ) $0.00 |\nChange ¢€5J $0.00 |\nTotal PowerPass Savings\n$3.76\n“Indicates non taxable iten(s)\n$8103 R14 P154 222543 #014-94662-8103-2026-03-11\nYour whole project from start to finish\n\" Visit Whole of House - Bunnings Trade\nFee\n{ Thank you for hopping with Bunnings\nPlease retain receipt for proof of purchase |\n| five us your in-store experience feedback by scanning |\nthe OR code belou.\nL . |\ni ¢ £ L\n[mm] © |\nge 1 irr > 3\noad |\nR=, |\n|\nLl ou {\nOF 5; |\na ded Jed iy ae\n",
     "words": []
+  },
+  "real-coles/bw": {
+    "text": "oT oe -\nColes Supermarkets Australia Ply | td\nJax Invoice ABN i 004 189 708\n|. e: 4784 - CS YARRABILBA\nStore Manager: Staff\nPhone: 07 31188400\nServed By: Assisted Checkout\nRegister: 116 Receipt: 442\nDate: 11/11/2026 lime: 12:12\nDescription $\nCOLES WATER 12X600ML 12PACK 5 60\n% 100% RECYCLE PAPER B {FACH 0.30\n*%POWLRADE BERRY [CE 600ML 4.60\n2 @ $2.30 EACH\n*%POWERADE MOUNTAIN BL 600M 4.60\n2 @ $2.30 EACH\n*%COKE PET BTL 300ML 3 6LITRE 12.00\nlotal for 7 items: \\ $27.10\nX\nEFT ; $27.10\nGST INCLUDED IN TOTAL $1.95\nColes OLD AU\n11/11/26 12:12 00000000  XX00X0\nxxxxx 0000 VISA\nCREDIT ACCOUNT Visa Debit\nAPSN 0001 ATC 0026 AD000000031010\nPURCHASE AUD$ 27.10\nRRN 000000000000 (00) APPROVED\nAUTH 000000\nNO PIN OR SIGNATURE REQUIRED\nx = Specials\n% = Taxable items\nARXARRAAKRARKKKARKANRNKRAKRARARKARRKA AXRARRAX\nTotal Savings $21.20\nAARKKRAKRRKAKKRKARRARKRARKAKARRKRARARKRA AR KKAR\nTotal Savings include any Promotional\nand Lovalty Discounts\n11111264784116442200\na ATM cookware credits\nwhen you join Flybuys until\nSB 8ih December 2026\"\nComterion “Join by 8/122 by dswnleadng ihe Fibers hop or\nNARUC ein RT\nScan your Flybuys and receive one cookware |\ncredit for every $20 you spend\nYou could have earned 1\ncookware credits\nFor T&Cs see\nsoles. com. au/cur tis-enter taining-range- terms\nPgberes eens se\nJ ET NT SC\n©:©:0 |\naout bs ab alee ars pb |\nLa joshi 0 hh oud WT salad Lo wy old damube nf\nLIQUORLAND E\nalll] in | | : a E\ncor LH IRRRRNTEN 5p E\nTe ep FE\n",
+    "words": [
+      {
+        "text": "oT",
+        "confidence": 0
+      },
+      {
+        "text": "oe",
+        "confidence": 0
+      },
+      {
+        "text": "-",
+        "confidence": 16
+      },
+      {
+        "text": "Coles",
+        "confidence": 55
+      },
+      {
+        "text": "Supermarkets",
+        "confidence": 95
+      },
+      {
+        "text": "Australia",
+        "confidence": 28
+      },
+      {
+        "text": "Ply",
+        "confidence": 81
+      },
+      {
+        "text": "|",
+        "confidence": 93
+      },
+      {
+        "text": "td",
+        "confidence": 96
+      },
+      {
+        "text": "Jax",
+        "confidence": 81
+      },
+      {
+        "text": "Invoice",
+        "confidence": 96
+      },
+      {
+        "text": "ABN",
+        "confidence": 96
+      },
+      {
+        "text": "i",
+        "confidence": 55
+      },
+      {
+        "text": "004",
+        "confidence": 92
+      },
+      {
+        "text": "189",
+        "confidence": 92
+      },
+      {
+        "text": "708",
+        "confidence": 88
+      },
+      {
+        "text": "|.",
+        "confidence": 65
+      },
+      {
+        "text": "e:",
+        "confidence": 91
+      },
+      {
+        "text": "4784",
+        "confidence": 93
+      },
+      {
+        "text": "-",
+        "confidence": 89
+      },
+      {
+        "text": "CS",
+        "confidence": 92
+      },
+      {
+        "text": "YARRABILBA",
+        "confidence": 89
+      },
+      {
+        "text": "Store",
+        "confidence": 66
+      },
+      {
+        "text": "Manager:",
+        "confidence": 94
+      },
+      {
+        "text": "Staff",
+        "confidence": 78
+      },
+      {
+        "text": "Phone:",
+        "confidence": 90
+      },
+      {
+        "text": "07",
+        "confidence": 95
+      },
+      {
+        "text": "31188400",
+        "confidence": 96
+      },
+      {
+        "text": "Served",
+        "confidence": 93
+      },
+      {
+        "text": "By:",
+        "confidence": 84
+      },
+      {
+        "text": "Assisted",
+        "confidence": 96
+      },
+      {
+        "text": "Checkout",
+        "confidence": 96
+      },
+      {
+        "text": "Register:",
+        "confidence": 93
+      },
+      {
+        "text": "116",
+        "confidence": 93
+      },
+      {
+        "text": "Receipt:",
+        "confidence": 85
+      },
+      {
+        "text": "442",
+        "confidence": 55
+      },
+      {
+        "text": "Date:",
+        "confidence": 94
+      },
+      {
+        "text": "11/11/2026",
+        "confidence": 90
+      },
+      {
+        "text": "lime:",
+        "confidence": 71
+      },
+      {
+        "text": "12:12",
+        "confidence": 68
+      },
+      {
+        "text": "Description",
+        "confidence": 85
+      },
+      {
+        "text": "$",
+        "confidence": 67
+      },
+      {
+        "text": "COLES",
+        "confidence": 95
+      },
+      {
+        "text": "WATER",
+        "confidence": 92
+      },
+      {
+        "text": "12X600ML",
+        "confidence": 47
+      },
+      {
+        "text": "12PACK",
+        "confidence": 57
+      },
+      {
+        "text": "5",
+        "confidence": 71
+      },
+      {
+        "text": "60",
+        "confidence": 71
+      },
+      {
+        "text": "%",
+        "confidence": 92
+      },
+      {
+        "text": "100%",
+        "confidence": 94
+      },
+      {
+        "text": "RECYCLE",
+        "confidence": 94
+      },
+      {
+        "text": "PAPER",
+        "confidence": 93
+      },
+      {
+        "text": "B",
+        "confidence": 80
+      },
+      {
+        "text": "{FACH",
+        "confidence": 36
+      },
+      {
+        "text": "0.30",
+        "confidence": 96
+      },
+      {
+        "text": "*%POWLRADE",
+        "confidence": 1
+      },
+      {
+        "text": "BERRY",
+        "confidence": 92
+      },
+      {
+        "text": "[CE",
+        "confidence": 81
+      },
+      {
+        "text": "600ML",
+        "confidence": 79
+      },
+      {
+        "text": "4.60",
+        "confidence": 90
+      },
+      {
+        "text": "2",
+        "confidence": 76
+      },
+      {
+        "text": "@",
+        "confidence": 76
+      },
+      {
+        "text": "$2.30",
+        "confidence": 96
+      },
+      {
+        "text": "EACH",
+        "confidence": 96
+      },
+      {
+        "text": "*%POWERADE",
+        "confidence": 16
+      },
+      {
+        "text": "MOUNTAIN",
+        "confidence": 93
+      },
+      {
+        "text": "BL",
+        "confidence": 78
+      },
+      {
+        "text": "600M",
+        "confidence": 32
+      },
+      {
+        "text": "4.60",
+        "confidence": 95
+      },
+      {
+        "text": "2",
+        "confidence": 46
+      },
+      {
+        "text": "@",
+        "confidence": 46
+      },
+      {
+        "text": "$2.30",
+        "confidence": 87
+      },
+      {
+        "text": "EACH",
+        "confidence": 96
+      },
+      {
+        "text": "*%COKE",
+        "confidence": 66
+      },
+      {
+        "text": "PET",
+        "confidence": 95
+      },
+      {
+        "text": "BTL",
+        "confidence": 90
+      },
+      {
+        "text": "300ML",
+        "confidence": 85
+      },
+      {
+        "text": "3",
+        "confidence": 93
+      },
+      {
+        "text": "6LITRE",
+        "confidence": 43
+      },
+      {
+        "text": "12.00",
+        "confidence": 93
+      },
+      {
+        "text": "lotal",
+        "confidence": 92
+      },
+      {
+        "text": "for",
+        "confidence": 94
+      },
+      {
+        "text": "7",
+        "confidence": 96
+      },
+      {
+        "text": "items:",
+        "confidence": 94
+      },
+      {
+        "text": "\\",
+        "confidence": 0
+      },
+      {
+        "text": "$27.10",
+        "confidence": 96
+      },
+      {
+        "text": "X",
+        "confidence": 1
+      },
+      {
+        "text": "EFT",
+        "confidence": 90
+      },
+      {
+        "text": ";",
+        "confidence": 78
+      },
+      {
+        "text": "$27.10",
+        "confidence": 96
+      },
+      {
+        "text": "GST",
+        "confidence": 95
+      },
+      {
+        "text": "INCLUDED",
+        "confidence": 95
+      },
+      {
+        "text": "IN",
+        "confidence": 85
+      },
+      {
+        "text": "TOTAL",
+        "confidence": 53
+      },
+      {
+        "text": "$1.95",
+        "confidence": 96
+      },
+      {
+        "text": "Coles",
+        "confidence": 96
+      },
+      {
+        "text": "OLD",
+        "confidence": 82
+      },
+      {
+        "text": "AU",
+        "confidence": 96
+      },
+      {
+        "text": "11/11/26",
+        "confidence": 28
+      },
+      {
+        "text": "12:12",
+        "confidence": 94
+      },
+      {
+        "text": "00000000",
+        "confidence": 61
+      },
+      {
+        "text": " XX00X0",
+        "confidence": 61
+      },
+      {
+        "text": "xxxxx",
+        "confidence": 1
+      },
+      {
+        "text": "0000",
+        "confidence": 96
+      },
+      {
+        "text": "VISA",
+        "confidence": 96
+      },
+      {
+        "text": "CREDIT",
+        "confidence": 94
+      },
+      {
+        "text": "ACCOUNT",
+        "confidence": 95
+      },
+      {
+        "text": "Visa",
+        "confidence": 96
+      },
+      {
+        "text": "Debit",
+        "confidence": 96
+      },
+      {
+        "text": "APSN",
+        "confidence": 87
+      },
+      {
+        "text": "0001",
+        "confidence": 88
+      },
+      {
+        "text": "ATC",
+        "confidence": 81
+      },
+      {
+        "text": "0026",
+        "confidence": 95
+      },
+      {
+        "text": "AD000000031010",
+        "confidence": 0
+      },
+      {
+        "text": "PURCHASE",
+        "confidence": 95
+      },
+      {
+        "text": "AUD$",
+        "confidence": 83
+      },
+      {
+        "text": "27.10",
+        "confidence": 92
+      },
+      {
+        "text": "RRN",
+        "confidence": 88
+      },
+      {
+        "text": "000000000000",
+        "confidence": 95
+      },
+      {
+        "text": "(00)",
+        "confidence": 78
+      },
+      {
+        "text": "APPROVED",
+        "confidence": 78
+      },
+      {
+        "text": "AUTH",
+        "confidence": 96
+      },
+      {
+        "text": "000000",
+        "confidence": 96
+      },
+      {
+        "text": "NO",
+        "confidence": 93
+      },
+      {
+        "text": "PIN",
+        "confidence": 93
+      },
+      {
+        "text": "OR",
+        "confidence": 95
+      },
+      {
+        "text": "SIGNATURE",
+        "confidence": 85
+      },
+      {
+        "text": "REQUIRED",
+        "confidence": 95
+      },
+      {
+        "text": "x",
+        "confidence": 86
+      },
+      {
+        "text": "=",
+        "confidence": 90
+      },
+      {
+        "text": "Specials",
+        "confidence": 95
+      },
+      {
+        "text": "%",
+        "confidence": 86
+      },
+      {
+        "text": "=",
+        "confidence": 95
+      },
+      {
+        "text": "Taxable",
+        "confidence": 95
+      },
+      {
+        "text": "items",
+        "confidence": 95
+      },
+      {
+        "text": "ARXARRAAKRARKKKARKANRNKRAKRARARKARRKA",
+        "confidence": 0
+      },
+      {
+        "text": "AXRARRAX",
+        "confidence": 27
+      },
+      {
+        "text": "Total",
+        "confidence": 90
+      },
+      {
+        "text": "Savings",
+        "confidence": 96
+      },
+      {
+        "text": "$21.20",
+        "confidence": 96
+      },
+      {
+        "text": "AARKKRAKRRKAKKRKARRARKRARKAKARRKRARARKRA",
+        "confidence": 0
+      },
+      {
+        "text": "AR",
+        "confidence": 84
+      },
+      {
+        "text": "KKAR",
+        "confidence": 36
+      },
+      {
+        "text": "Total",
+        "confidence": 96
+      },
+      {
+        "text": "Savings",
+        "confidence": 95
+      },
+      {
+        "text": "include",
+        "confidence": 95
+      },
+      {
+        "text": "any",
+        "confidence": 95
+      },
+      {
+        "text": "Promotional",
+        "confidence": 96
+      },
+      {
+        "text": "and",
+        "confidence": 89
+      },
+      {
+        "text": "Lovalty",
+        "confidence": 89
+      },
+      {
+        "text": "Discounts",
+        "confidence": 96
+      },
+      {
+        "text": "11111264784116442200",
+        "confidence": 88
+      },
+      {
+        "text": "a",
+        "confidence": 30
+      },
+      {
+        "text": "ATM",
+        "confidence": 35
+      },
+      {
+        "text": "cookware",
+        "confidence": 95
+      },
+      {
+        "text": "credits",
+        "confidence": 66
+      },
+      {
+        "text": "when",
+        "confidence": 95
+      },
+      {
+        "text": "you",
+        "confidence": 96
+      },
+      {
+        "text": "join",
+        "confidence": 93
+      },
+      {
+        "text": "Flybuys",
+        "confidence": 92
+      },
+      {
+        "text": "until",
+        "confidence": 96
+      },
+      {
+        "text": "SB",
+        "confidence": 18
+      },
+      {
+        "text": "8ih",
+        "confidence": 77
+      },
+      {
+        "text": "December",
+        "confidence": 94
+      },
+      {
+        "text": "2026\"",
+        "confidence": 0
+      },
+      {
+        "text": "Comterion",
+        "confidence": 19
+      },
+      {
+        "text": "“Join",
+        "confidence": 56
+      },
+      {
+        "text": "by",
+        "confidence": 85
+      },
+      {
+        "text": "8/122",
+        "confidence": 43
+      },
+      {
+        "text": "by",
+        "confidence": 90
+      },
+      {
+        "text": "dswnleadng",
+        "confidence": 15
+      },
+      {
+        "text": "ihe",
+        "confidence": 72
+      },
+      {
+        "text": "Fibers",
+        "confidence": 52
+      },
+      {
+        "text": "hop",
+        "confidence": 64
+      },
+      {
+        "text": "or",
+        "confidence": 34
+      },
+      {
+        "text": "NARUC",
+        "confidence": 5
+      },
+      {
+        "text": "ein",
+        "confidence": 0
+      },
+      {
+        "text": "RT",
+        "confidence": 28
+      },
+      {
+        "text": "Scan",
+        "confidence": 92
+      },
+      {
+        "text": "your",
+        "confidence": 86
+      },
+      {
+        "text": "Flybuys",
+        "confidence": 86
+      },
+      {
+        "text": "and",
+        "confidence": 96
+      },
+      {
+        "text": "receive",
+        "confidence": 51
+      },
+      {
+        "text": "one",
+        "confidence": 94
+      },
+      {
+        "text": "cookware",
+        "confidence": 63
+      },
+      {
+        "text": "|",
+        "confidence": 81
+      },
+      {
+        "text": "credit",
+        "confidence": 96
+      },
+      {
+        "text": "for",
+        "confidence": 96
+      },
+      {
+        "text": "every",
+        "confidence": 96
+      },
+      {
+        "text": "$20",
+        "confidence": 95
+      },
+      {
+        "text": "you",
+        "confidence": 96
+      },
+      {
+        "text": "spend",
+        "confidence": 96
+      },
+      {
+        "text": "You",
+        "confidence": 96
+      },
+      {
+        "text": "could",
+        "confidence": 95
+      },
+      {
+        "text": "have",
+        "confidence": 96
+      },
+      {
+        "text": "earned",
+        "confidence": 94
+      },
+      {
+        "text": "1",
+        "confidence": 94
+      },
+      {
+        "text": "cookware",
+        "confidence": 78
+      },
+      {
+        "text": "credits",
+        "confidence": 95
+      },
+      {
+        "text": "For",
+        "confidence": 96
+      },
+      {
+        "text": "T&Cs",
+        "confidence": 92
+      },
+      {
+        "text": "see",
+        "confidence": 96
+      },
+      {
+        "text": "soles.",
+        "confidence": 36
+      },
+      {
+        "text": "com.",
+        "confidence": 57
+      },
+      {
+        "text": "au/cur",
+        "confidence": 82
+      },
+      {
+        "text": "tis-enter",
+        "confidence": 51
+      },
+      {
+        "text": "taining-range-",
+        "confidence": 88
+      },
+      {
+        "text": "terms",
+        "confidence": 91
+      },
+      {
+        "text": "Pgberes",
+        "confidence": 0
+      },
+      {
+        "text": "eens",
+        "confidence": 27
+      },
+      {
+        "text": "se",
+        "confidence": 8
+      },
+      {
+        "text": "J",
+        "confidence": 42
+      },
+      {
+        "text": "ET",
+        "confidence": 40
+      },
+      {
+        "text": "NT",
+        "confidence": 15
+      },
+      {
+        "text": "SC",
+        "confidence": 26
+      },
+      {
+        "text": "©:©:0",
+        "confidence": 44
+      },
+      {
+        "text": "|",
+        "confidence": 89
+      },
+      {
+        "text": "aout",
+        "confidence": 0
+      },
+      {
+        "text": "bs",
+        "confidence": 32
+      },
+      {
+        "text": "ab",
+        "confidence": 35
+      },
+      {
+        "text": "alee",
+        "confidence": 50
+      },
+      {
+        "text": "ars",
+        "confidence": 38
+      },
+      {
+        "text": "pb",
+        "confidence": 52
+      },
+      {
+        "text": "|",
+        "confidence": 53
+      },
+      {
+        "text": "La",
+        "confidence": 28
+      },
+      {
+        "text": "joshi",
+        "confidence": 17
+      },
+      {
+        "text": "0",
+        "confidence": 7
+      },
+      {
+        "text": "hh",
+        "confidence": 15
+      },
+      {
+        "text": "oud",
+        "confidence": 34
+      },
+      {
+        "text": "WT",
+        "confidence": 52
+      },
+      {
+        "text": "salad",
+        "confidence": 0
+      },
+      {
+        "text": "Lo",
+        "confidence": 37
+      },
+      {
+        "text": "wy",
+        "confidence": 49
+      },
+      {
+        "text": "old",
+        "confidence": 45
+      },
+      {
+        "text": "damube",
+        "confidence": 0
+      },
+      {
+        "text": "nf",
+        "confidence": 0
+      },
+      {
+        "text": "LIQUORLAND",
+        "confidence": 77
+      },
+      {
+        "text": "E",
+        "confidence": 71
+      },
+      {
+        "text": "alll]",
+        "confidence": 0
+      },
+      {
+        "text": "in",
+        "confidence": 41
+      },
+      {
+        "text": "|",
+        "confidence": 57
+      },
+      {
+        "text": "|",
+        "confidence": 74
+      },
+      {
+        "text": ":",
+        "confidence": 0
+      },
+      {
+        "text": "a",
+        "confidence": 42
+      },
+      {
+        "text": "E",
+        "confidence": 65
+      },
+      {
+        "text": "cor",
+        "confidence": 63
+      },
+      {
+        "text": "LH",
+        "confidence": 21
+      },
+      {
+        "text": "IRRRRNTEN",
+        "confidence": 0
+      },
+      {
+        "text": "5p",
+        "confidence": 42
+      },
+      {
+        "text": "E",
+        "confidence": 0
+      },
+      {
+        "text": "Te",
+        "confidence": 5
+      },
+      {
+        "text": "ep",
+        "confidence": 18
+      },
+      {
+        "text": "FE",
+        "confidence": 14
+      }
+    ],
+    "meanConfidence": 68.5
+  },
+  "real-coles/colour": {
+    "text": "pe i.\n® (oles Supermarkets Australia Ply |g\nJax Invoice ABN | 004 189 708\ntore: 4784 - CS YARRABILBA\n{ore Manager: Staff\nhone: 07 31188400\nServed By: Assisted Checkout\nRegister: 116 Receipt: 447,\nDate: 11/11/2026 lime: 12:13\nDescription $\n\nCOLES WATER 12X600ML 12PACK 5 60\n% 100% RECYCLE PAPER B {EACH 0.30\n*%POWLCRADE BERRY ICE 600ML 4.60\n\n2 @ $2.30 EACH\n+ %POWERADE MOUNTAIN BL 600M 4.60\n2 @ $2.30 EACH\n*%COKE PET BTL 300ML 3 GLITRE 12.00\nlotal for 7 items: $27.10\nEFT 3 $27.10\nGST INCLUDED IN TOTAL $1.95\nColes OLD AU\nAANS26° 12:12 49833387 NKB4B6\nxxxxx 0000 VISA\nCREDIT ACCOUNT Visa Debit\nAPSN 0001 ATC 0026 ADDO0000031010\nPURCHASE AUD$ 27.10\n\nRRN 000000000000 (00) APPROVED\n\nAUTH 000000\n\nNO PIN OR SIGNATURE REQUIRED\n\nx = Specials\n% = Taxable items\n\nAAXARKAAARARKKRNAKKKXKKRAKAK AA RARKA AX RAKRAAR\n\nTotal Savings $21.20\n\nAARKKRRKRXAKKKARKRKKKKRAARAKAKKRARKKRKAR KK AR\n\nTotal Savings include any Promotional\nand Loyalty Discounts\n11111264784116442200\nas AEM cookware credits\n{ when you join Flybuys until\nAld = 8th December 2026°\nCOutCION “Jain by 8/12/26 by downloadmg ihe Fibre hop ot\nrrr ro RR\nScan your Flybuys and receive one cookware |\ncredit for every $20 you spend |\nYou could have earned 1\ncookware credits\nFor T&Cs see\nsoles. com. au/cur tis-enter taining-range- ter ms\nhii oaAL COONS NAC A |\nBERECIOE pulim/Cans (arnt) gwd)\n® © @ + @\nBE 8 1 a LA oT ot a ai\nEre, ir nl = fre ai [eh a AT\nLIQUORLAND\nValld url Il ETS i\nwns [N10] op\n",
+    "words": [
+      {
+        "text": "pe",
+        "confidence": 28
+      },
+      {
+        "text": "i.",
+        "confidence": 41
+      },
+      {
+        "text": "®",
+        "confidence": 0
+      },
+      {
+        "text": "(oles",
+        "confidence": 58
+      },
+      {
+        "text": "Supermarkets",
+        "confidence": 95
+      },
+      {
+        "text": "Australia",
+        "confidence": 40
+      },
+      {
+        "text": "Ply",
+        "confidence": 93
+      },
+      {
+        "text": "|g",
+        "confidence": 36
+      },
+      {
+        "text": "Jax",
+        "confidence": 0
+      },
+      {
+        "text": "Invoice",
+        "confidence": 83
+      },
+      {
+        "text": "ABN",
+        "confidence": 96
+      },
+      {
+        "text": "|",
+        "confidence": 79
+      },
+      {
+        "text": "004",
+        "confidence": 96
+      },
+      {
+        "text": "189",
+        "confidence": 96
+      },
+      {
+        "text": "708",
+        "confidence": 95
+      },
+      {
+        "text": "tore:",
+        "confidence": 95
+      },
+      {
+        "text": "4784",
+        "confidence": 92
+      },
+      {
+        "text": "-",
+        "confidence": 92
+      },
+      {
+        "text": "CS",
+        "confidence": 93
+      },
+      {
+        "text": "YARRABILBA",
+        "confidence": 90
+      },
+      {
+        "text": "{ore",
+        "confidence": 64
+      },
+      {
+        "text": "Manager:",
+        "confidence": 96
+      },
+      {
+        "text": "Staff",
+        "confidence": 95
+      },
+      {
+        "text": "hone:",
+        "confidence": 54
+      },
+      {
+        "text": "07",
+        "confidence": 96
+      },
+      {
+        "text": "31188400",
+        "confidence": 96
+      },
+      {
+        "text": "Served",
+        "confidence": 95
+      },
+      {
+        "text": "By:",
+        "confidence": 66
+      },
+      {
+        "text": "Assisted",
+        "confidence": 96
+      },
+      {
+        "text": "Checkout",
+        "confidence": 95
+      },
+      {
+        "text": "Register:",
+        "confidence": 95
+      },
+      {
+        "text": "116",
+        "confidence": 95
+      },
+      {
+        "text": "Receipt:",
+        "confidence": 96
+      },
+      {
+        "text": "447,",
+        "confidence": 43
+      },
+      {
+        "text": "Date:",
+        "confidence": 93
+      },
+      {
+        "text": "11/11/2026",
+        "confidence": 81
+      },
+      {
+        "text": "lime:",
+        "confidence": 57
+      },
+      {
+        "text": "12:13",
+        "confidence": 20
+      },
+      {
+        "text": "Description",
+        "confidence": 90
+      },
+      {
+        "text": "$",
+        "confidence": 68
+      },
+      {
+        "text": "COLES",
+        "confidence": 96
+      },
+      {
+        "text": "WATER",
+        "confidence": 93
+      },
+      {
+        "text": "12X600ML",
+        "confidence": 72
+      },
+      {
+        "text": "12PACK",
+        "confidence": 72
+      },
+      {
+        "text": "5",
+        "confidence": 93
+      },
+      {
+        "text": "60",
+        "confidence": 92
+      },
+      {
+        "text": "%",
+        "confidence": 92
+      },
+      {
+        "text": "100%",
+        "confidence": 96
+      },
+      {
+        "text": "RECYCLE",
+        "confidence": 96
+      },
+      {
+        "text": "PAPER",
+        "confidence": 93
+      },
+      {
+        "text": "B",
+        "confidence": 93
+      },
+      {
+        "text": "{EACH",
+        "confidence": 25
+      },
+      {
+        "text": "0.30",
+        "confidence": 96
+      },
+      {
+        "text": "*%POWLCRADE",
+        "confidence": 15
+      },
+      {
+        "text": "BERRY",
+        "confidence": 96
+      },
+      {
+        "text": "ICE",
+        "confidence": 88
+      },
+      {
+        "text": "600ML",
+        "confidence": 36
+      },
+      {
+        "text": "4.60",
+        "confidence": 92
+      },
+      {
+        "text": "2",
+        "confidence": 86
+      },
+      {
+        "text": "@",
+        "confidence": 86
+      },
+      {
+        "text": "$2.30",
+        "confidence": 96
+      },
+      {
+        "text": "EACH",
+        "confidence": 96
+      },
+      {
+        "text": "+",
+        "confidence": 0
+      },
+      {
+        "text": "%POWERADE",
+        "confidence": 32
+      },
+      {
+        "text": "MOUNTAIN",
+        "confidence": 94
+      },
+      {
+        "text": "BL",
+        "confidence": 91
+      },
+      {
+        "text": "600M",
+        "confidence": 4
+      },
+      {
+        "text": "4.60",
+        "confidence": 93
+      },
+      {
+        "text": "2",
+        "confidence": 84
+      },
+      {
+        "text": "@",
+        "confidence": 84
+      },
+      {
+        "text": "$2.30",
+        "confidence": 96
+      },
+      {
+        "text": "EACH",
+        "confidence": 96
+      },
+      {
+        "text": "*%COKE",
+        "confidence": 39
+      },
+      {
+        "text": "PET",
+        "confidence": 96
+      },
+      {
+        "text": "BTL",
+        "confidence": 92
+      },
+      {
+        "text": "300ML",
+        "confidence": 88
+      },
+      {
+        "text": "3",
+        "confidence": 93
+      },
+      {
+        "text": "GLITRE",
+        "confidence": 45
+      },
+      {
+        "text": "12.00",
+        "confidence": 94
+      },
+      {
+        "text": "lotal",
+        "confidence": 92
+      },
+      {
+        "text": "for",
+        "confidence": 95
+      },
+      {
+        "text": "7",
+        "confidence": 96
+      },
+      {
+        "text": "items:",
+        "confidence": 95
+      },
+      {
+        "text": "$27.10",
+        "confidence": 95
+      },
+      {
+        "text": "EFT",
+        "confidence": 94
+      },
+      {
+        "text": "3",
+        "confidence": 39
+      },
+      {
+        "text": "$27.10",
+        "confidence": 94
+      },
+      {
+        "text": "GST",
+        "confidence": 95
+      },
+      {
+        "text": "INCLUDED",
+        "confidence": 95
+      },
+      {
+        "text": "IN",
+        "confidence": 90
+      },
+      {
+        "text": "TOTAL",
+        "confidence": 67
+      },
+      {
+        "text": "$1.95",
+        "confidence": 95
+      },
+      {
+        "text": "Coles",
+        "confidence": 95
+      },
+      {
+        "text": "OLD",
+        "confidence": 83
+      },
+      {
+        "text": "AU",
+        "confidence": 95
+      },
+      {
+        "text": "AANS26°",
+        "confidence": 0
+      },
+      {
+        "text": "12:12",
+        "confidence": 91
+      },
+      {
+        "text": "49833387",
+        "confidence": 96
+      },
+      {
+        "text": "NKB4B6",
+        "confidence": 28
+      },
+      {
+        "text": "xxxxx",
+        "confidence": 3
+      },
+      {
+        "text": "0000",
+        "confidence": 78
+      },
+      {
+        "text": "VISA",
+        "confidence": 96
+      },
+      {
+        "text": "CREDIT",
+        "confidence": 91
+      },
+      {
+        "text": "ACCOUNT",
+        "confidence": 96
+      },
+      {
+        "text": "Visa",
+        "confidence": 95
+      },
+      {
+        "text": "Debit",
+        "confidence": 95
+      },
+      {
+        "text": "APSN",
+        "confidence": 87
+      },
+      {
+        "text": "0001",
+        "confidence": 90
+      },
+      {
+        "text": "ATC",
+        "confidence": 90
+      },
+      {
+        "text": "0026",
+        "confidence": 95
+      },
+      {
+        "text": "ADDO0000031010",
+        "confidence": 18
+      },
+      {
+        "text": "PURCHASE",
+        "confidence": 95
+      },
+      {
+        "text": "AUD$",
+        "confidence": 88
+      },
+      {
+        "text": "27.10",
+        "confidence": 93
+      },
+      {
+        "text": "RRN",
+        "confidence": 90
+      },
+      {
+        "text": "000000000000",
+        "confidence": 95
+      },
+      {
+        "text": "(00)",
+        "confidence": 94
+      },
+      {
+        "text": "APPROVED",
+        "confidence": 95
+      },
+      {
+        "text": "AUTH",
+        "confidence": 96
+      },
+      {
+        "text": "000000",
+        "confidence": 96
+      },
+      {
+        "text": "NO",
+        "confidence": 95
+      },
+      {
+        "text": "PIN",
+        "confidence": 96
+      },
+      {
+        "text": "OR",
+        "confidence": 96
+      },
+      {
+        "text": "SIGNATURE",
+        "confidence": 22
+      },
+      {
+        "text": "REQUIRED",
+        "confidence": 95
+      },
+      {
+        "text": "x",
+        "confidence": 90
+      },
+      {
+        "text": "=",
+        "confidence": 90
+      },
+      {
+        "text": "Specials",
+        "confidence": 95
+      },
+      {
+        "text": "%",
+        "confidence": 90
+      },
+      {
+        "text": "=",
+        "confidence": 96
+      },
+      {
+        "text": "Taxable",
+        "confidence": 96
+      },
+      {
+        "text": "items",
+        "confidence": 95
+      },
+      {
+        "text": "AAXARKAAARARKKRNAKKKXKKRAKAK",
+        "confidence": 0
+      },
+      {
+        "text": "AA",
+        "confidence": 0
+      },
+      {
+        "text": "RARKA",
+        "confidence": 0
+      },
+      {
+        "text": "AX",
+        "confidence": 0
+      },
+      {
+        "text": "RAKRAAR",
+        "confidence": 0
+      },
+      {
+        "text": "Total",
+        "confidence": 94
+      },
+      {
+        "text": "Savings",
+        "confidence": 96
+      },
+      {
+        "text": "$21.20",
+        "confidence": 96
+      },
+      {
+        "text": "AARKKRRKRXAKKKARKRKKKKRAARAKAKKRARKKRKAR",
+        "confidence": 0
+      },
+      {
+        "text": "KK",
+        "confidence": 16
+      },
+      {
+        "text": "AR",
+        "confidence": 16
+      },
+      {
+        "text": "Total",
+        "confidence": 95
+      },
+      {
+        "text": "Savings",
+        "confidence": 96
+      },
+      {
+        "text": "include",
+        "confidence": 95
+      },
+      {
+        "text": "any",
+        "confidence": 95
+      },
+      {
+        "text": "Promotional",
+        "confidence": 84
+      },
+      {
+        "text": "and",
+        "confidence": 95
+      },
+      {
+        "text": "Loyalty",
+        "confidence": 88
+      },
+      {
+        "text": "Discounts",
+        "confidence": 95
+      },
+      {
+        "text": "11111264784116442200",
+        "confidence": 91
+      },
+      {
+        "text": "as",
+        "confidence": 21
+      },
+      {
+        "text": "AEM",
+        "confidence": 18
+      },
+      {
+        "text": "cookware",
+        "confidence": 95
+      },
+      {
+        "text": "credits",
+        "confidence": 70
+      },
+      {
+        "text": "{",
+        "confidence": 66
+      },
+      {
+        "text": "when",
+        "confidence": 96
+      },
+      {
+        "text": "you",
+        "confidence": 96
+      },
+      {
+        "text": "join",
+        "confidence": 93
+      },
+      {
+        "text": "Flybuys",
+        "confidence": 91
+      },
+      {
+        "text": "until",
+        "confidence": 94
+      },
+      {
+        "text": "Ald",
+        "confidence": 17
+      },
+      {
+        "text": "=",
+        "confidence": 0
+      },
+      {
+        "text": "8th",
+        "confidence": 88
+      },
+      {
+        "text": "December",
+        "confidence": 93
+      },
+      {
+        "text": "2026°",
+        "confidence": 84
+      },
+      {
+        "text": "COutCION",
+        "confidence": 7
+      },
+      {
+        "text": "“Jain",
+        "confidence": 60
+      },
+      {
+        "text": "by",
+        "confidence": 93
+      },
+      {
+        "text": "8/12/26",
+        "confidence": 47
+      },
+      {
+        "text": "by",
+        "confidence": 91
+      },
+      {
+        "text": "downloadmg",
+        "confidence": 26
+      },
+      {
+        "text": "ihe",
+        "confidence": 66
+      },
+      {
+        "text": "Fibre",
+        "confidence": 16
+      },
+      {
+        "text": "hop",
+        "confidence": 73
+      },
+      {
+        "text": "ot",
+        "confidence": 31
+      },
+      {
+        "text": "rrr",
+        "confidence": 27
+      },
+      {
+        "text": "ro",
+        "confidence": 17
+      },
+      {
+        "text": "RR",
+        "confidence": 10
+      },
+      {
+        "text": "Scan",
+        "confidence": 73
+      },
+      {
+        "text": "your",
+        "confidence": 93
+      },
+      {
+        "text": "Flybuys",
+        "confidence": 87
+      },
+      {
+        "text": "and",
+        "confidence": 95
+      },
+      {
+        "text": "receive",
+        "confidence": 71
+      },
+      {
+        "text": "one",
+        "confidence": 96
+      },
+      {
+        "text": "cookware",
+        "confidence": 6
+      },
+      {
+        "text": "|",
+        "confidence": 84
+      },
+      {
+        "text": "credit",
+        "confidence": 95
+      },
+      {
+        "text": "for",
+        "confidence": 95
+      },
+      {
+        "text": "every",
+        "confidence": 96
+      },
+      {
+        "text": "$20",
+        "confidence": 96
+      },
+      {
+        "text": "you",
+        "confidence": 96
+      },
+      {
+        "text": "spend",
+        "confidence": 96
+      },
+      {
+        "text": "|",
+        "confidence": 86
+      },
+      {
+        "text": "You",
+        "confidence": 96
+      },
+      {
+        "text": "could",
+        "confidence": 95
+      },
+      {
+        "text": "have",
+        "confidence": 96
+      },
+      {
+        "text": "earned",
+        "confidence": 95
+      },
+      {
+        "text": "1",
+        "confidence": 94
+      },
+      {
+        "text": "cookware",
+        "confidence": 72
+      },
+      {
+        "text": "credits",
+        "confidence": 92
+      },
+      {
+        "text": "For",
+        "confidence": 96
+      },
+      {
+        "text": "T&Cs",
+        "confidence": 92
+      },
+      {
+        "text": "see",
+        "confidence": 96
+      },
+      {
+        "text": "soles.",
+        "confidence": 58
+      },
+      {
+        "text": "com.",
+        "confidence": 69
+      },
+      {
+        "text": "au/cur",
+        "confidence": 33
+      },
+      {
+        "text": "tis-enter",
+        "confidence": 33
+      },
+      {
+        "text": "taining-range-",
+        "confidence": 89
+      },
+      {
+        "text": "ter",
+        "confidence": 75
+      },
+      {
+        "text": "ms",
+        "confidence": 75
+      },
+      {
+        "text": "hii",
+        "confidence": 11
+      },
+      {
+        "text": "oaAL",
+        "confidence": 0
+      },
+      {
+        "text": "COONS",
+        "confidence": 27
+      },
+      {
+        "text": "NAC",
+        "confidence": 34
+      },
+      {
+        "text": "A",
+        "confidence": 30
+      },
+      {
+        "text": "|",
+        "confidence": 66
+      },
+      {
+        "text": "BERECIOE",
+        "confidence": 0
+      },
+      {
+        "text": "pulim/Cans",
+        "confidence": 0
+      },
+      {
+        "text": "(arnt)",
+        "confidence": 1
+      },
+      {
+        "text": "gwd)",
+        "confidence": 29
+      },
+      {
+        "text": "®",
+        "confidence": 87
+      },
+      {
+        "text": "©",
+        "confidence": 9
+      },
+      {
+        "text": "@",
+        "confidence": 71
+      },
+      {
+        "text": "+",
+        "confidence": 13
+      },
+      {
+        "text": "@",
+        "confidence": 78
+      },
+      {
+        "text": "BE",
+        "confidence": 26
+      },
+      {
+        "text": "8",
+        "confidence": 4
+      },
+      {
+        "text": "1",
+        "confidence": 36
+      },
+      {
+        "text": "a",
+        "confidence": 45
+      },
+      {
+        "text": "LA",
+        "confidence": 15
+      },
+      {
+        "text": "oT",
+        "confidence": 0
+      },
+      {
+        "text": "ot",
+        "confidence": 31
+      },
+      {
+        "text": "a",
+        "confidence": 27
+      },
+      {
+        "text": "ai",
+        "confidence": 36
+      },
+      {
+        "text": "Ere,",
+        "confidence": 0
+      },
+      {
+        "text": "ir",
+        "confidence": 42
+      },
+      {
+        "text": "nl",
+        "confidence": 49
+      },
+      {
+        "text": "=",
+        "confidence": 61
+      },
+      {
+        "text": "fre",
+        "confidence": 38
+      },
+      {
+        "text": "ai",
+        "confidence": 42
+      },
+      {
+        "text": "[eh",
+        "confidence": 38
+      },
+      {
+        "text": "a",
+        "confidence": 31
+      },
+      {
+        "text": "AT",
+        "confidence": 24
+      },
+      {
+        "text": "LIQUORLAND",
+        "confidence": 86
+      },
+      {
+        "text": "Valld",
+        "confidence": 75
+      },
+      {
+        "text": "url",
+        "confidence": 0
+      },
+      {
+        "text": "Il",
+        "confidence": 60
+      },
+      {
+        "text": "ETS",
+        "confidence": 22
+      },
+      {
+        "text": "i",
+        "confidence": 35
+      },
+      {
+        "text": "wns",
+        "confidence": 45
+      },
+      {
+        "text": "[N10]",
+        "confidence": 0
+      },
+      {
+        "text": "op",
+        "confidence": 51
+      }
+    ],
+    "meanConfidence": 67.7
   }
 }
