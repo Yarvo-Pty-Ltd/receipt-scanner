@@ -234,6 +234,34 @@ corners are identical either way, which `bench/scan.mjs` is what proved.
 The photograph is touched up, Tesseract turns it into text, and a regex layer turns that
 text into fields. None of it needs a model, an account or a network call.
 
+### Several pages, one purchase
+
+Add another page, under the photo on the check screen, takes the next page of the same
+purchase: the rest of a docket too long for one photo, page two of an invoice, or the card slip
+that goes with it. Every page is read and the text of all of them is parsed as one docket, in
+order, so the supplier comes off the first page and the total off whichever page prints it, and
+the GST is checked against that total as it would be on one page. Anything a person typed over
+on the form stays as typed when the next page is read. A page taken by mistake comes out with
+Remove, and the rest are parsed again from the text they already gave, with no second read.
+All the pages file in one folder (see Where receipts go).
+
+### A page on its side
+
+A landscape A4 invoice photographed with the phone turned, or turned on the desk to fill an
+upright picture, reaches the reader on its side, and Tesseract reads nothing off that. Before
+reading, `textRuns()` in `enhance.js` looks at which way the print runs: lines of print leave
+empty rows of paper between them and almost no empty columns. Print running down the page
+takes a quarter turn clockwise. The pixels cannot say which of the two sides is the top, so
+when the reader's mean confidence on the first rung is under 60 the page is read turned half
+way as well and the surer reading kept. Upright pages read at 74 to 94 on the bench and every
+wrong turn at 28 to 50. A page the pixels say nothing about (tilted, or nearly blank) is read
+as it came, then turned half and quarter ways if the reader is unsure. Every version of the
+page is turned to match, so what is filed is what was read.
+
+`node dev-mirror.mjs bench.mjs --scan --turned` turns each scanned bench page on its side
+both ways and reads it through that rule. On 2026-11-29 it read 85 of 90 fields each way,
+the same as upright.
+
 ### Touching up the ink
 
 Photographs of receipts fail in two different ways, and it took measuring to see that they
@@ -334,9 +362,10 @@ page answers it, but their robots.txt disallows `/search`.
 
 ## The benchmark
 
-`bench/` holds thirteen deliberately awkward receipts. Seven layout cases — a plain docket,
-a faded one, a condensed face, one shot at an angle, dot matrix, a fifteen-item docket and
-an A4 multi-column trade invoice — and six that are hard to see at all: a shadow across the
+`bench/` holds fifteen deliberately awkward receipts. Nine layout cases (a plain docket,
+a faded one, a condensed face, one shot at an angle, dot matrix, a fifteen-item docket, an A4
+multi-column trade invoice, and full A4 sheets upright and landscape, both addressed to Yarvo
+so Yarvo's own name and ABN sit on the page) and six that are hard to see at all: a shadow across the
 page, sun blowing out the header, thermal paper faded almost to nothing, a shed at dusk,
 missed focus, and a docket creased from a pocket. Each declares its own truth in the markup
 that renders it, so the score is never inferred from the reader's own output.
@@ -465,6 +494,9 @@ Each send is one commit to `Yarvo-Pty-Ltd/receipts-data`, laid out by vendor:
                         ABN, date, reference, total, GST, category, payment card, job, purchased
                         by, sent by, the time printed on the receipt, note, the item lines, and
                         the send time in UTC
+        colour-2.jpg    a second page of the same purchase, and bw-2.jpg, frame-2.jpg or
+                        receipt-2.pdf beside it; -3 and on for more. details.json lists them
+                        under pages, each with its own scan record. Ten pages at most
 
 for example `captures/Bunnings Warehouse/R-260911-0717 Bunnings Warehouse 270.44/`. The vendor
 folder is named the way the first receipt from that vendor named it, and a later receipt whose

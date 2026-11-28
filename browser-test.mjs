@@ -462,6 +462,80 @@ ok('scan record: the auto scan files with the corner drag noted and its frame ke
    && scanDetails.scan.corners?.length === 4 && gh.files().has(`${scanDir}frame.jpg`) && scanDetails.photos?.frame === 'frame.jpg',
    JSON.stringify(scanDetails.scan ?? scanDetails));
 
+/* ------------------------------------------------ two pages, the second on its side
+   An A4 invoice in two photos: the top of the sheet, then the bottom photographed with the phone turned, so
+   its print runs down the picture. Drawn turned clockwise, the page's quarter turn leaves it upside down
+   and the half turn after it is what puts it right. The reference is typed over on the first page and has
+   to survive the second being read. */
+async function feedPage(lines, sideways) {
+  await page.evaluate(async (list, side) => {
+    const c = document.createElement('canvas');
+    const W = 1100, H = 140 + list.length * 64;
+    c.width = side ? H : W; c.height = side ? W : H;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    if (side) { x.translate(H, 0); x.rotate(Math.PI / 2); }
+    x.fillStyle = '#000'; x.font = '30px Arial';
+    list.forEach((l, i) => x.fillText(l, 50, 90 + i * 64));
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.95));
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], 'page.jpg', { type: 'image/jpeg' }));
+    const input = document.getElementById('file');
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, lines, sideways);
+  await page.waitForFunction(() => !document.getElementById('stage-review').hidden, { timeout: 120000 }).catch(() => {});
+}
+await page.click('#again');
+await feedPage(['SEQ READYMIX PTY LTD', 'ABN 51 318 427 605', 'TAX INVOICE', 'Invoice No: 7712045',
+                'Invoice Date: 12/11/2026', 'Deliver to: Lot 214 Yarrabilba QLD 4207'], false);
+const onePage = await page.evaluate(() => ({ supplier: document.getElementById('f-supplier').value,
+  total: document.getElementById('f-total').value, strip: document.getElementById('review-pages').hidden }));
+ok('pages: the first page of an invoice reads its header and no total, with no page strip yet',
+   onePage.supplier === 'SEQ READYMIX PTY LTD' && ['', '0.00'].includes(onePage.total) && onePage.strip, JSON.stringify(onePage));
+await page.$eval('#f-reference', (el) => { el.value = 'KEEP-ME'; });
+await page.click('#add-page');
+const adding = await page.evaluate(() => ({ capture: !document.getElementById('stage-capture').hidden,
+  note: document.getElementById('capture-page').textContent, back: !document.getElementById('capture-back').hidden }));
+ok('pages: Add another page goes back to the capture card, which names page 2 and offers a way back',
+   adding.capture && /^Page 2 of this receipt/.test(adding.note) && adding.back, JSON.stringify(adding));
+await feedPage(['Concrete 25MPa delivered', 'Subtotal (ex GST)            1715.30', 'GST 10%                       171.53',
+                'TOTAL (inc GST)              $1,886.83', 'Payment terms 30 days'], true);
+const twoPages = await page.evaluate(() => new Promise((done) => {
+  const img = new Image();
+  img.onload = () => done({ w: img.naturalWidth, h: img.naturalHeight, supplier: document.getElementById('f-supplier').value,
+    total: document.getElementById('f-total').value, gst: document.getElementById('f-gst').value,
+    reference: document.getElementById('f-reference').value, thumbs: document.querySelectorAll('#review-pages figure').length });
+  img.src = document.getElementById('review-preview').src;
+}));
+ok('sideways: a page photographed on its side is turned upright and read, its total joining the first page\'s header',
+   twoPages.w > twoPages.h && twoPages.total === '1886.83' && twoPages.gst === '171.53' && twoPages.supplier === 'SEQ READYMIX PTY LTD',
+   JSON.stringify(twoPages));
+ok('pages: the reference typed over on the first page is kept, and both pages are shown',
+   twoPages.reference === 'KEEP-ME' && twoPages.thumbs === 2, JSON.stringify(twoPages));
+// A third page taken by mistake, then removed: the two left are read again from what they said.
+await page.click('#add-page');
+await feedPage(['WRONG SHOP PTY LTD', 'TOTAL $9.99'], false);
+const three = await page.$$eval('#review-pages figure', (f) => f.length);
+await page.click('#review-pages figure:nth-child(3) button');
+const removed = await page.evaluate(() => ({ thumbs: document.querySelectorAll('#review-pages figure').length,
+  total: document.getElementById('f-total').value, reference: document.getElementById('f-reference').value }));
+ok('pages: a page removed takes its reading with it and keeps what was typed',
+   three === 3 && removed.thumbs === 2 && removed.total === '1886.83' && removed.reference === 'KEEP-ME', JSON.stringify({ three, removed }));
+await page.screenshot({ path: `${SHOT}/live-pages.png`, fullPage: true });
+await page.select('#f-category', 'Materials');
+await page.select('#f-payment', 'Yarvo Pools Card');
+await page.click('#send');
+await page.waitForFunction(() => !document.getElementById('stage-sent').hidden, { timeout: 30000 }).catch(() => {});
+const twoFiled = [...gh.files()].find(([p, b]) => p.endsWith('details.json') && JSON.parse(b).reference === 'KEEP-ME');
+const twoDetails = twoFiled ? JSON.parse(twoFiled[1]) : {};
+const twoDir = twoFiled ? twoFiled[0].replace(/details\.json$/, '') : '';
+const sentRows = await page.$$eval('#sent-detail dd', (d) => d.map((x) => x.textContent));
+ok('pages: two pages file in one folder as colour.jpg and colour-2.jpg, listed in details.json, and the Sent screen says 2',
+   ['colour.jpg', 'bw.jpg', 'colour-2.jpg', 'bw-2.jpg'].every((f) => gh.files().has(`${twoDir}${f}`))
+   && twoDetails.pages?.length === 1 && twoDetails.total === 1886.83 && twoDetails.corrected?.includes('reference') && sentRows.includes('2'),
+   JSON.stringify({ dir: twoDir, pages: twoDetails.pages, corrected: twoDetails.corrected, sentRows }));
+
 /* ------------------------------------------------ a camera that says no */
 const denied = await browser.newPage();
 await denied.evaluateOnNewDocument(() => {

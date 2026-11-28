@@ -136,6 +136,33 @@ ok('a PDF is filed as receipt.pdf', gh.files().get(`captures/${pdf.folder}/recei
      JSON.stringify(td.corrected) === JSON.stringify(['supplier', 'abn', 'date', 'time', 'reference', 'total', 'gst', 'payment']), JSON.stringify(td.corrected));
 }
 
+/* Several pages for one purchase: a two page invoice, or an invoice and its card slip. Each page after the
+   first files beside it with its number on, and details.json lists them. */
+{
+  const two = { ...payload(food, 'page 1'), more: [{ image: { dataUrl: jpeg('bw page 2'), mediaType: 'image/jpeg' },
+                                                     photos: { colour: jpeg('colour page 2'), bw: jpeg('bw page 2'), frame: jpeg('frame page 2') },
+                                                     scan: { auto: true, ms: 900 } },
+                                                   { image: { dataUrl: 'data:application/pdf;base64,JVBERi0=', mediaType: 'application/pdf' } }] };
+  const plan = planFiling({ paths: [], index: [] }, two, NOW());
+  const at = (f) => plan.files.find((x) => x.path.endsWith(`/${f}`));
+  ok('pages: the second page files as colour-2.jpg, bw-2.jpg and frame-2.jpg beside the first',
+     ['colour.jpg', 'bw.jpg', 'colour-2.jpg', 'bw-2.jpg', 'frame-2.jpg'].every(at)
+     && Buffer.from(at('colour-2.jpg').base64, 'base64').toString() === 'fake jpeg colour page 2', plan.files.map((f) => f.path).join(', '));
+  ok('pages: a PDF page files as receipt-3.pdf', !!at('receipt-3.pdf') && !at('colour-3.jpg'));
+  const d = JSON.parse(at('details.json').text);
+  ok('pages: details.json lists each page after the first with its own scan',
+     d.pages?.length === 2 && d.pages[0].photos.colour === 'colour-2.jpg' && d.pages[0].scan?.auto === true
+     && d.pages[1].photos.pdf === 'receipt-3.pdf' && d.photos.colour === 'colour.jpg', JSON.stringify(d.pages));
+  let said = '';
+  try { planFiling({ paths: [], index: [] }, { ...payload(food), more: [{ photos: {} }] }); } catch (e) { said = e.invalid && e.message; }
+  let over = '';
+  try { planFiling({ paths: [], index: [] }, { ...payload(food), more: Array(10).fill(two.more[0]) }); } catch (e) { over = e.invalid && e.message; }
+  ok('pages: a page with nothing attached is refused by number, and 11 pages are over the limit',
+     /Page 2 of the receipt has no photo/.test(said) && /11 pages is over the 10 page limit/.test(over), `${said} | ${over}`);
+  ok('pages: a one page receipt lists no pages', !('pages' in JSON.parse(planFiling({ paths: [], index: [] }, payload(food), NOW())
+     .files.find((x) => x.path.endsWith('details.json')).text)));
+}
+
 /* How the camera scan went. A scan whose corner a person moved files its frame, to replay against the next
    finder; one the finder got right files no frame. */
 {

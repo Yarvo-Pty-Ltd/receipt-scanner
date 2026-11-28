@@ -3,10 +3,10 @@
 import { CATEGORIES, PAYMENTS, validateSubmission, checkGst, checkDate, docketCategory,
          validAbn, formatAbn, money, auDate } from './checks.js';
 import { parseReceipt, parseQuality } from './parse.js';
-import { enhance, looksReadable, TREATMENTS } from './enhance.js';
+import { enhance, looksReadable, TREATMENTS, textRuns, UPRIGHT_CONFIDENCE } from './enhance.js';
 import { readImage, warmUp } from './ocr.js';
 import { warp, usableQuad, startScan, cameraAvailable } from './scan.js';
-import { fileReceipt } from './file.js';
+import { fileReceipt, MAX_PAGES } from './file.js';
 import { githubIO } from './github.js';
 import { REPO, BRANCH } from './config.js';
 import { openQueue, drain } from './queue.js';
@@ -43,7 +43,10 @@ const CARDS = 'yarvo.receipt.cards';
 let lastRead = null;   // what the reader made of the docket on the form, filed beside what was sent
 let lastCard = '';     // the card key read off it
 
-let capture = null;   // { dataUrl, mediaType, name }
+let capture = null;   // the page being read: { dataUrl, mediaType, name }, and once read its text and words
+// Every page read so far for this purchase, in order, the one on screen last. A long docket in two photos,
+// a two page invoice, an invoice and its card slip: all read together as one receipt and filed in one folder.
+let pages = [];
 let session = null;   // the open camera, while the scan stage is up
 let still = null;     // the full resolution frame the shutter took
 let quad = null;      // its four corners, as found and then as dragged
@@ -101,12 +104,31 @@ function fillSelect(el, values, placeholder) {
    docket while a stronger gain rescues a sun-blown one and can cost a creased one. */
 async function prepare(source) {
   const scale = Math.min(1, Math.sqrt(MAX_PIXELS / (source.width * source.height)));
-  const w = Math.round(source.width * scale), h = Math.round(source.height * scale);
-  const canvas = document.createElement('canvas');
+  let w = Math.round(source.width * scale), h = Math.round(source.height * scale);
+  let canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  let ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(source, 0, 0, w, h);
   source.close?.();
+
+  /* A page whose print runs down it, a landscape A4 sheet shot with the phone turned, takes a quarter turn
+     clockwise before anything reads or files it. Whether that left it upside down is read()'s question. */
+  let runs = null;
+  try {
+    const touched = enhance(ctx.getImageData(0, 0, w, h), TREATMENTS[0]);
+    runs = textRuns({ data: touched.data, width: w, height: h });
+    if (runs === 'down') {
+      const upright = document.createElement('canvas');
+      upright.width = h; upright.height = w;
+      const uctx = upright.getContext('2d', { willReadFrequently: true });
+      uctx.setTransform(0, 1, -1, 0, h, 0);
+      uctx.drawImage(canvas, 0, 0);
+      uctx.setTransform(1, 0, 0, 1, 0, 0);
+      canvas = upright; ctx = uctx; [w, h] = [h, w];
+    }
+  } catch {
+    // Out of memory on a large image: read it the way it came.
+  }
 
   const original = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
 
@@ -129,7 +151,24 @@ async function prepare(source) {
     // A tainted canvas, or out of memory on a large image. The untouched photo still works.
   }
 
-  return { original, treatments };
+  return { original, treatments, runs };
+}
+
+/* An image turned by quarter turns clockwise. Through an <img>: the page's policy lets an image load a
+   data: address and does not let fetch() read one. */
+async function turned(dataUrl, quarters) {
+  const img = new Image();
+  img.src = dataUrl;
+  await img.decode();
+  const odd = quarters % 2 === 1;
+  const canvas = document.createElement('canvas');
+  canvas.width = odd ? img.naturalHeight : img.naturalWidth;
+  canvas.height = odd ? img.naturalWidth : img.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate((quarters * Math.PI) / 2);
+  ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+  return canvas.toDataURL('image/jpeg', JPEG_QUALITY);
 }
 
 function readAsDataUrl(file) {
@@ -182,10 +221,10 @@ async function onFile(file) {
 /* Anything a canvas can draw: the bitmap decoded off a picked file, or the crop the
    scanner cut out of a photograph. Both reach the reader the same way from here. */
 async function toCapture(source, name, extra = {}) {
-  const { original, treatments } = await prepare(source);
+  const { original, treatments, runs } = await prepare(source);
   // The touched-up image is what is sent, as asked. read() swaps in whichever version
   // actually read best, and the preview always shows the one that will be filed.
-  capture = { dataUrl: treatments[0]?.dataUrl ?? original, original, treatments,
+  capture = { dataUrl: treatments[0]?.dataUrl ?? original, original, treatments, runs,
               mediaType: 'image/jpeg', name, ...extra };
   showPreview(capture.dataUrl);
   show('reading');
@@ -365,9 +404,28 @@ function scanRecord() {
 /* ---------------------------------------------------------------- read
    Recognition runs here, in the browser. A PDF has no pixels to recognise without a
    renderer, so it goes straight to the form rather than pretending to read it. */
+/* Every page of the purchase read as one docket, in order: the supplier off the first, the total off
+   whichever carries it, and the GST checked against that total as on a single page. */
+const readAll = (list) => parseReceipt(list.map((p) => p.text ?? '').join('\n'),
+                                       list.flatMap((p) => p.words ?? []), { filed: store.get(FILED, []) });
+
+/* The page is read: it joins the others, and the form is filled from all of them. What a person had
+   already typed over on the form for the earlier pages stays as they typed it. */
+function readDone(reading, problem) {
+  const kept = pages.length ? typedOver() : null;
+  capture.treatments = capture.treatments?.slice(0, 1) ?? [];   // the rest were only for reading
+  pages.push(capture);
+  showPages();
+  toReview(reading, problem);
+  if (kept) putBack(kept);
+}
+
 async function read() {
   if (capture.mediaType === 'application/pdf') {
-    return toReview(null, 'A PDF is attached as it is, without being read. Type the fields in.');
+    capture.text = ''; capture.words = [];
+    return pages.some((p) => p.text)
+      ? readDone(readAll([...pages, capture]), '')
+      : readDone(null, 'A PDF is attached as it is, without being read. Type the fields in.');
   }
 
   const label = $('reading-text');
@@ -380,28 +438,33 @@ async function read() {
   /* The laptop test server reads with three OCR readers combined (serve.mjs --read), which got
      every field of four real scans where Tesseract alone got 6 of 24. Where the route is not
      there, which is every deployed site, the answer is not JSON and the phone reads for itself. */
-  try {
-    say_('Reading the receipt', null);
-    const res = await fetch('/api/read', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ dataUrl: capture.dataUrl }),
-    });
-    if (res.ok && (res.headers.get('content-type') ?? '').includes('application/json')) {
-      const body = await res.json();
-      if (body.fields) {
-        showPreview(capture.dataUrl);
-        label.textContent = 'Reading the receipt…';
-        return toReview(body.fields, '');
+  // The laptop route reads one photo on its own, so it is asked about the first page only.
+  if (!pages.length) {
+    try {
+      say_('Reading the receipt', null);
+      const res = await fetch('/api/read', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ dataUrl: capture.dataUrl }),
+      });
+      if (res.ok && (res.headers.get('content-type') ?? '').includes('application/json')) {
+        const body = await res.json();
+        if (body.fields) {
+          showPreview(capture.dataUrl);
+          label.textContent = 'Reading the receipt…';
+          capture.text = body.text ?? ''; capture.words = body.words ?? [];
+          return readDone(body.fields, '');
+        }
       }
+    } catch {
+      // No route, or no signal: read on the phone.
     }
-  } catch {
-    // No route, or no signal: read on the phone.
   }
 
+  // Each version of this page is scored by what it makes of the purchase together with the pages before it.
   const readOnce = async (dataUrl) => {
-    const { text, words } = await readImage(dataUrl, say_);
-    return parseReceipt(text, words, { filed: store.get(FILED, []) });
+    const { text, words, meanConfidence } = await readImage(dataUrl, say_);
+    return { text, words, meanConfidence, reading: readAll([...pages, { text, words }]) };
   };
 
   /* Climb the ladder: read the gently touched-up image, and only reach for a stronger
@@ -409,25 +472,144 @@ async function read() {
      Most receipts stop on the first rung. Whichever version won is the one kept, previewed
      and filed, so what the record holds is what was actually read. */
   try {
-    let best = null, bestScore = -1, bestUrl = capture.dataUrl;
+    let rungs = [...capture.treatments, { name: 'original', dataUrl: capture.original }];
+    let best = await readOnce(rungs[0].dataUrl);
 
-    const rungs = [...capture.treatments, { name: 'original', dataUrl: capture.original }];
-    for (let i = 0; i < rungs.length; i++) {
-      if (i > 0) say_('Trying again on a cleaner copy', null);
+    /* Unsure of the first rung: the page may be upside down, or on its side where its print did not say
+       which way it ran. The other ways are read and the surest kept, and every version of the page is
+       turned to match, so what is filed is what was read. */
+    if (best.meanConfidence !== null && best.meanConfidence < UPRIGHT_CONFIDENCE) {
+      let turn = 0;
+      for (const quarters of capture.runs ? [2] : [2, 1, 3]) {
+        say_('Trying the page the other way up', null);
+        const tried = await readOnce(await turned(rungs[0].dataUrl, quarters));
+        if (tried.meanConfidence > best.meanConfidence) { best = tried; turn = quarters; }
+        if (best.meanConfidence >= UPRIGHT_CONFIDENCE) break;
+      }
+      if (turn) {
+        rungs = await Promise.all(rungs.map(async (r) => ({ ...r, dataUrl: await turned(r.dataUrl, turn) })));
+        capture.original = rungs.at(-1).dataUrl;
+        capture.treatments = rungs.slice(0, -1);
+      }
+    }
+
+    let bestScore = parseQuality(best.reading), bestUrl = rungs[0].dataUrl;
+    for (let i = 1; i < rungs.length && bestScore < COMPLETE; i++) {
+      say_('Trying again on a cleaner copy', null);
       const got = await readOnce(rungs[i].dataUrl);
-      const score = parseQuality(got);
+      const score = parseQuality(got.reading);
       if (score > bestScore) { best = got; bestScore = score; bestUrl = rungs[i].dataUrl; }
-      if (score >= COMPLETE) break;
     }
 
     capture.dataUrl = bestUrl;
+    capture.text = best.text; capture.words = best.words;
     showPreview(bestUrl);
-    toReview(best, '');
+    readDone(best.reading, '');
   } catch (err) {
-    toReview(null, `The receipt could not be read on this device (${err.message}).`);
+    capture.text = ''; capture.words = [];
+    const problem = `The ${pages.length ? 'page' : 'receipt'} could not be read on this device (${err.message}).`;
+    readDone(pages.some((p) => p.text) ? readAll(pages) : null, problem);
   } finally {
     label.textContent = 'Reading the receipt…';
   }
+}
+
+/* What a person typed over on the form: each field the phone filled in and they changed, the people when
+   someone else is sending, and the category picked for each item. Kept across another page being read. */
+function typedOver() {
+  if (!lastRead) return {};
+  const now = collect();
+  const flat = (v) => String(v ?? '').replace(/\s/g, '').toLowerCase();
+  const same = (f) => (['total', 'gst'].includes(f)
+    ? Math.abs((Number(now[f]) || 0) - (Number(lastRead[f]) || 0)) < 0.005
+    : flat(now[f]) === flat(lastRead[f]));
+  const kept = Object.fromEntries(['supplier', 'store', 'abn', 'date', 'time', 'reference', 'total', 'gst', 'payment', 'purchasedBy']
+    .filter((f) => f in lastRead && !same(f)).map((f) => [f, now[f]]));
+  if (now.otherSender) Object.assign(kept, { otherSender: true, sentBy: now.sentBy, purchasedBy: now.purchasedBy });
+  kept.categories = new Map(items.filter((i) => i.category).map((i) => [`${i.description}|${i.line}`, i.category]));
+  return kept;
+}
+
+function putBack(kept) {
+  const box = { supplier: 'f-supplier', store: 'f-store', abn: 'f-abn', date: 'f-date', time: 'f-time', reference: 'f-reference',
+                total: 'f-total', gst: 'f-gst', payment: 'f-payment', purchasedBy: 'f-by' };
+  for (const [f, id] of Object.entries(box)) {
+    if (!(f in kept)) continue;
+    $(id).value = kept[f];
+    $(id).classList.remove('unsure');
+  }
+  if (kept.otherSender) setPeople(kept.purchasedBy, true, kept.sentBy);
+  items.forEach((item, i) => {
+    const category = kept.categories?.get(`${item.description}|${item.line}`);
+    if (!category || item.category) return;
+    item.category = category;
+    $('items-list').children[i].querySelector('select').value = category;
+  });
+}
+
+/* ---------------------------------------------------------------- pages
+   A strip of every page once there are two, each with Remove, and the button that adds the next. */
+function showPages() {
+  const strip = $('review-pages');
+  strip.replaceChildren(...(pages.length > 1 ? pages.map((p, i) => {
+    const figure = document.createElement('figure');
+    if (p.mediaType === 'application/pdf') {
+      const pdf = document.createElement('span');
+      pdf.textContent = 'PDF';
+      figure.append(pdf);
+    } else {
+      const img = document.createElement('img');
+      img.src = p.dataUrl;
+      img.alt = `Page ${i + 1}`;
+      figure.append(img);
+    }
+    const caption = document.createElement('figcaption');
+    caption.textContent = `Page ${i + 1}`;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'linky';
+    remove.textContent = 'Remove';
+    remove.setAttribute('aria-label', `Remove page ${i + 1}`);
+    remove.addEventListener('click', () => removePage(i));
+    figure.append(caption, remove);
+    return figure;
+  }) : []));
+  strip.hidden = pages.length < 2;
+  const full = pages.length >= MAX_PAGES;
+  $('add-page').disabled = full;
+  $('add-page').textContent = full ? `${MAX_PAGES} pages is the most for one receipt` : 'Add another page';
+}
+
+/* Another page of the same purchase: back to the capture card, which says which page it is taking. */
+function addPage() {
+  closeScanner();
+  $('camera').value = '';
+  $('file').value = '';
+  say($('capture-msg'), '', 'bad');
+  pageNote();
+  show('capture');
+}
+
+function pageNote() {
+  const adding = pages.length > 0;
+  $('capture-page').hidden = !adding;
+  $('capture-back').hidden = !adding;
+  $('capture-page').textContent = adding
+    ? `Page ${pages.length + 1} of this receipt: photograph the next page, or the card slip that goes with it.` : '';
+}
+
+/* A page taken by mistake comes out, and the rest are read again from what they already said, which
+   needs no second pass of the reader. */
+function removePage(i) {
+  const kept = typedOver();
+  pages.splice(i, 1);
+  capture = pages.at(-1);
+  showPreview(capture.mediaType === 'application/pdf' ? '' : capture.dataUrl);
+  showPages();
+  const anyText = pages.some((p) => p.text);
+  toReview(anyText ? readAll(pages) : null,
+           anyText ? '' : 'Nothing was read off the page that is left. Type the fields in.');
+  putBack(kept);
 }
 
 /* The item lines read off the docket, one row each, and sent with the receipt. Read only: a person
@@ -615,14 +797,11 @@ async function send(event) {
   }
   for (const el of document.querySelectorAll('.field.bad')) el.classList.remove('bad');
 
-  const payload = { receipt, image: { dataUrl: capture.dataUrl, mediaType: capture.mediaType } };
-  // Both versions of the photo are filed: the colour original and the black and white touch-up.
-  if (capture.mediaType !== 'application/pdf' && capture.original) {
-    payload.photos = { colour: capture.original, bw: capture.treatments?.[0]?.dataUrl ?? capture.dataUrl };
-    if (capture.frame) payload.photos.frame = capture.frame;
-  }
+  // The first page goes where a one page receipt always has; the rest under `more`, in order.
+  const [first, ...rest] = pages;
+  const payload = { receipt, ...pagePayload(first) };
+  if (rest.length) payload.more = rest.map(pagePayload);
   if (lastRead) payload.read = lastRead;
-  if (capture.scan) payload.scan = capture.scan;
 
   // What a person picks is what this card pays with, so the next docket paid with it is filled in.
   if (lastCard && PAYMENTS.includes(receipt.payment)) store.set(CARDS, { ...store.get(CARDS, {}), [lastCard]: receipt.payment });
@@ -637,6 +816,18 @@ async function send(event) {
   let entry = null;
   try { entry = await queue.add(payload); } catch { /* held nowhere: deliver says so if the send fails */ }
   await deliver(payload, entry);
+}
+
+/* One page as it is sent. Both versions of a photo are filed: the colour original and the black and white
+   touch-up, and the camera frame when the finder needed help. */
+function pagePayload(p) {
+  const out = { image: { dataUrl: p.dataUrl, mediaType: p.mediaType } };
+  if (p.mediaType !== 'application/pdf' && p.original) {
+    out.photos = { colour: p.original, bw: p.treatments?.[0]?.dataUrl ?? p.dataUrl };
+    if (p.frame) out.photos.frame = p.frame;
+  }
+  if (p.scan) out.scan = p.scan;
+  return out;
 }
 
 /* One receipt to GitHub, learning the suppliers on file from the answer. Shared by Send and the queue. */
@@ -660,7 +851,7 @@ async function deliver(payload, entry) {
       say($('form-msg'), `This receipt is already filed as "${filed.duplicate}". To send it again, delete that folder from ${REPO} first.`, 'bad');
       return;
     }
-    sent(payload.receipt, filed);
+    sent(payload.receipt, filed, 1 + (payload.more?.length ?? 0));
     sendWaiting();   // and anything held from earlier, now there is signal
   } catch (err) {
     if (err.invalid) {
@@ -675,7 +866,7 @@ async function deliver(payload, entry) {
       say($('form-msg'), `${reasonFor(err)} This phone would not hold a copy, so do not close the page: press Send again once you have signal.`, 'bad');
       return;
     }
-    waiting(payload.receipt, err);
+    waiting(payload.receipt, err, 1 + (payload.more?.length ?? 0));
   } finally {
     button.disabled = false;
     button.textContent = 'Send receipt';
@@ -686,23 +877,23 @@ async function deliver(payload, entry) {
 const reasonFor = (err) => (err?.offline ? 'There is no signal.' : err?.message || 'The send did not finish.');
 
 /* Held on the phone, not filed yet. The crew carries on scanning; the queue files it when it can. */
-function waiting(receipt, err) {
+function waiting(receipt, err, pageCount = 1) {
   $('sent-title').textContent = 'Saved on this phone';
   const memoryOnly = queue.kind === 'memory'
     ? ' This browser will not keep it if the page is closed, so leave it open until it sends.' : '';
   $('sent-lede').textContent = `${reasonFor(err)} It sends by itself when the phone has signal and the app is open, or tap Send now at the top.${memoryOnly}`;
-  detailRows(receipt, null);
+  detailRows(receipt, null, pageCount);
   show('sent');
 }
 
-function sent(receipt, filed) {
+function sent(receipt, filed, pageCount = 1) {
   $('sent-title').textContent = 'Receipt filed';
   $('sent-lede').textContent = `Filed under ${filed.vendor} in the receipts record.`;
-  detailRows(receipt, filed);
+  detailRows(receipt, filed, pageCount);
   show('sent');
 }
 
-function detailRows(receipt, filed) {
+function detailRows(receipt, filed, pageCount = 1) {
   const detail = $('sent-detail');
   detail.innerHTML = '';
   const rows = [['Supplier', receipt.supplier], ['Date', [auDate(receipt.date), receipt.time].filter(Boolean).join(' ')],
@@ -712,6 +903,7 @@ function detailRows(receipt, filed) {
   if (receipt.store) rows.splice(1, 0, ['Store', receipt.store]);
   if (receipt.job) rows.push(['Job', receipt.job]);
   if (receipt.items?.length) rows.push(['Items', String(receipt.items.length)]);
+  if (pageCount > 1) rows.push(['Pages', String(pageCount)]);
   if (filed) rows.unshift(['Internal reference', filed.ref]);
   for (const [term, value] of rows) {
     const dt = document.createElement('dt'); dt.textContent = term;
@@ -733,6 +925,9 @@ function fillJobs() {
 function reset() {
   closeScanner();
   capture = null;
+  pages = [];
+  showPages();
+  pageNote();
   still = null;
   shot = null;
   quad = null;
@@ -859,6 +1054,8 @@ if (cameraAvailable()) {
 $('form').addEventListener('submit', send);
 $('f-other-sender').addEventListener('change', onOtherSender);
 $('discard').addEventListener('click', reset);
+$('add-page').addEventListener('click', addPage);
+$('capture-back').addEventListener('click', () => show('review'));
 $('again').addEventListener('click', reset);
 
 // Drag and drop, for the admin doing a batch at a desk rather than on a site. The whole

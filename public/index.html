@@ -73,6 +73,8 @@
       <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf">
     </label>
 
+    <p class="msg note" id="capture-page" role="status" hidden></p>
+    <button type="button" class="btn ghost wide" id="capture-back" hidden>Back to the receipt</button>
     <p class="msg bad" id="capture-msg" role="alert"></p>
   </section>
 
@@ -116,6 +118,10 @@
   <section class="card" id="stage-review" hidden>
     <p class="eyebrow">Step 3 of 3: check before sending</p>
     <img class="preview" id="review-preview" alt="The receipt being submitted">
+    <!-- Every page once there are two. A long docket in two photos, a two page invoice, or an invoice and
+         its card slip is one purchase: read together, filed in one folder. -->
+    <div class="pages" id="review-pages" hidden></div>
+    <button type="button" class="btn ghost wide add-page" id="add-page">Add another page</button>
 
     <form id="form" novalidate>
       <label class="f"><span>Supplier</span>

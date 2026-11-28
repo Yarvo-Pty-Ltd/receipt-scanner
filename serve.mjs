@@ -105,7 +105,8 @@ const server = createServer(async (req, res) => {
       console.log(`POST /api/read -> 200 in ${ms} ms`,
                   JSON.stringify({ supplier: fields.supplier, date: fields.date, total: fields.total, gst: fields.gst, reference: fields.reference }));
       res.writeHead(200, { 'content-type': 'application/json' });
-      return res.end(JSON.stringify({ fields, ms }));
+      // Tesseract's text goes back too, so a second page read on the phone is read together with this one.
+      return res.end(JSON.stringify({ fields, ms, text: readings[0]?.text ?? '', words: readings[0]?.words ?? [] }));
     }
 
     // Scratch: a camera probe page in the mirror reports what the phone's camera offers.

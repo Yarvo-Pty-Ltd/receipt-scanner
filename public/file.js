@@ -6,6 +6,7 @@
 // The repo is laid out as the laptop's receipts folder was, one level deeper:
 //
 //   captures/<vendor>/<R-YYMMDD-HHMM supplier total>/colour.jpg, bw.jpg, details.json
+//                                                     colour-2.jpg, bw-2.jpg, ... for a second page on
 //   index.json          one entry per receipt, what the duplicate check and the next reference need
 //   transactions.xlsx   rebuilt from the folders by record.py, in the repo's GitHub Action
 import { docketCategory, validateSubmission } from './checks.js';
@@ -14,6 +15,9 @@ const MAX_TEXT = 400;    // per free-text field: a note, not an essay
 const MAX_ITEMS = 50;    // a trade docket runs to a few dozen lines; past that it is not one receipt
 // GitHub takes far larger blobs. This is the size past which a file is not one photo of one docket.
 const MAX_FILE = 10 * 1024 * 1024;
+// One purchase can come on several pages: a docket too long for one photo, a two page invoice, an invoice
+// and its card slip. Past ten it is a stack of receipts, not one.
+export const MAX_PAGES = 10;
 
 /* An amount on an item line, or null. Blank stays blank: an item whose price was not read must not
    be filed as $0.00. */
@@ -187,6 +191,23 @@ export function planFiling({ paths, index }, payload, now = new Date()) {
   const frame = dataUrlBase64(payload?.photos?.frame, ['image/jpeg']);
   if (!colour && !bw && !pdf) throw invalid('The receipt has no photo or PDF attached, so there is nothing to file.');
 
+  // Every page after the first, as the page sends it: the same shape as the first, under payload.more.
+  const more = Array.isArray(payload?.more) ? payload.more : [];
+  if (more.length + 1 > MAX_PAGES) throw invalid(`A receipt of ${more.length + 1} pages is over the ${MAX_PAGES} page limit. Send it as separate receipts.`);
+  const pages = more.map((p, i) => {
+    const n = i + 2;
+    const page = {
+      n,
+      colour: dataUrlBase64(p?.photos?.colour, images),
+      bw: dataUrlBase64(p?.photos?.bw, images) ?? dataUrlBase64(p?.image?.dataUrl, images),
+      pdf: dataUrlBase64(p?.image?.dataUrl, ['application/pdf']),
+      frame: dataUrlBase64(p?.photos?.frame, ['image/jpeg']),
+      scan: scanBack(p?.scan),
+    };
+    if (!page.colour && !page.bw && !page.pdf) throw invalid(`Page ${n} of the receipt has no photo or PDF attached. Remove it and add it again.`);
+    return page;
+  });
+
   const details = {
     ref, supplier: r.supplier, store: r.store, abn: r.abn, date: r.date, time: r.time, reference: r.reference,
     total: Number(r.total), gst: Number(r.gst), category: r.category, payment: r.payment, job: r.job,
@@ -197,6 +218,13 @@ export function planFiling({ paths, index }, payload, now = new Date()) {
   };
   const scan = scanBack(payload?.scan);
   if (scan) details.scan = scan;
+  if (pages.length) {
+    details.pages = pages.map((p) => ({
+      photos: { colour: p.colour ? `colour-${p.n}.jpg` : null, bw: p.bw ? `bw-${p.n}.jpg` : null,
+                ...(p.pdf ? { pdf: `receipt-${p.n}.pdf` } : {}), ...(p.frame ? { frame: `frame-${p.n}.jpg` } : {}) },
+      ...(p.scan ? { scan: p.scan } : {}),
+    }));
+  }
   const read = readBack(payload?.read);
   if (read) { details.read = read; details.corrected = corrections(read, details); }
   const entry = { folder, ref, supplier: r.supplier, abn: r.abn, reference: r.reference, store: r.store ?? '' };
@@ -208,6 +236,12 @@ export function planFiling({ paths, index }, payload, now = new Date()) {
     frame && { path: `${dir}/frame.jpg`, base64: frame },
     bw && { path: `${dir}/bw.jpg`, base64: bw },
     pdf && { path: `${dir}/receipt.pdf`, base64: pdf },
+    ...pages.flatMap((p) => [
+      p.colour && { path: `${dir}/colour-${p.n}.jpg`, base64: p.colour },
+      p.frame && { path: `${dir}/frame-${p.n}.jpg`, base64: p.frame },
+      p.bw && { path: `${dir}/bw-${p.n}.jpg`, base64: p.bw },
+      p.pdf && { path: `${dir}/receipt-${p.n}.pdf`, base64: p.pdf },
+    ]),
     { path: `${dir}/details.json`, text: `${JSON.stringify(details, null, 2)}\n` },
     { path: 'index.json', text: `${JSON.stringify(index_, null, 2)}\n` },
   ].filter(Boolean);
