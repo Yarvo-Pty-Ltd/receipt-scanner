@@ -1,0 +1,22 @@
+{
+  "recorded": "2026-09-03",
+  "receipts": 13,
+  "correct": 70,
+  "total": 78,
+  "perReceipt": {
+    "plain-docket": 6,
+    "faded-thermal": 6,
+    "condensed-font": 6,
+    "skewed-shot": 6,
+    "dot-matrix": 6,
+    "long-docket": 6,
+    "trade-invoice": 6,
+    "shadow-cast": 2,
+    "glare-blowout": 3,
+    "severe-fade": 6,
+    "low-light": 5,
+    "soft-focus": 6,
+    "crumpled": 6
+  },
+  "means": "what the reader scores WITHOUT the ink touch-up. It is the reference the touch-up has to beat, and the regression guard for parser work."
+}

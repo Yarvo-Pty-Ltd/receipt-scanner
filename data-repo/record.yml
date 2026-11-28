@@ -1,0 +1,43 @@
+# Lives in Yarvo-Pty-Ltd/receipts-data as .github/workflows/record.yml; this copy is its source.
+#
+# Every receipt a phone files is a push to main under captures/. This rebuilds transactions.xlsx and
+# index.json from the folders with record.py, fetched from the public scanner repo so there is one copy
+# of it, and commits them. A commit made with the Action's own token starts no further run.
+name: record
+on:
+  push:
+    branches: [main]
+    paths: ['captures/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+# One rebuild at a time. A filing that lands while one runs queues the next, which sees both receipts.
+concurrency:
+  group: record
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl==3.1.5
+      - run: curl -fsSL https://raw.githubusercontent.com/Yarvo-Pty-Ltd/receipt-scanner/main/record.py -o "$RUNNER_TEMP/record.py"
+      # A phone can file between the checkout and the push, so a refused push starts over from the
+      # newest main rather than rebasing a workbook, which git cannot merge.
+      - name: Rebuild and commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for try in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python "$RUNNER_TEMP/record.py" .
+            git add transactions.xlsx index.json
+            if git diff --cached --quiet; then echo "record: nothing changed"; exit 0; fi
+            git commit -q -m "record: rebuild transactions.xlsx"
+            if git push -q origin HEAD:main; then exit 0; fi
+            echo "record: main moved during the rebuild, try $try of 5"
+          done
+          exit 1

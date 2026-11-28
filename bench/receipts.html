@@ -1,0 +1,351 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Benchmark receipts</title>
+<!--
+  Deliberately awkward receipts, each carrying its own truth in data attributes so the
+  benchmark never infers the answer from the reader's output. generate.mjs screenshots
+  each .receipt element to bench/<id>.png.
+
+  Every one of these is a shape a Yarvo receipt actually takes: a hardware docket, a servo
+  receipt, a plumbing merchant's A4 invoice, a crane hire invoice.
+-->
+<style>
+  body { margin: 0; background: #7a7a7a; font-family: 'Courier New', monospace; }
+  .receipt { background: #fdfdfa; color: #111; margin: 30px; padding: 24px 28px; }
+  .thermal { width: 380px; font-size: 15px; line-height: 1.55; }
+  .a4 { width: 720px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.5; }
+  .c { text-align: center; }
+  .big { font-size: 21px; font-weight: bold; letter-spacing: .06em; }
+  .row { display: flex; justify-content: space-between; }
+  hr { border: 0; border-top: 1px dashed #999; margin: 10px 0; }
+
+  /* Faded thermal: what a docket looks like after a fortnight in a ute door pocket. */
+  #faded-thermal { color: #757270; filter: contrast(.55) blur(.6px); }
+  #faded-thermal .big { color: #66625f; }
+
+  /* Condensed face, tight tracking: common on modern POS printers. */
+  #condensed-font { font-family: 'Arial Narrow', 'Helvetica Neue', sans-serif;
+                    font-stretch: condensed; letter-spacing: -.4px; font-size: 14px; }
+
+  /* Photographed at an angle, which is how a receipt gets snapped one-handed on site. */
+  #skewed-shot { transform: rotate(-6.5deg) perspective(900px) rotateY(9deg); margin: 70px 60px; }
+
+  /* Dot matrix: still in use on older hire-company printers. */
+  #dot-matrix { font-family: 'Courier New', monospace; letter-spacing: 1.6px;
+                font-weight: 300; color: #2b2b2b; filter: contrast(.8); }
+
+  /* A4 multi-column invoice: the layout that defeats line-based parsing, because the
+     label and its amount are in different columns. */
+  .a4 table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  .a4 th, .a4 td { padding: 5px 8px; text-align: left; }
+  .a4 th { border-bottom: 1.5px solid #333; font-size: 12px; }
+  .a4 td.n, .a4 th.n { text-align: right; }
+  .a4 .totals { width: 260px; margin-left: auto; margin-top: 12px; }
+  .a4 .totals .row { padding: 4px 0; }
+  .a4 .totals .grand { border-top: 1.5px solid #333; font-weight: bold; font-size: 15px; padding-top: 7px; }
+  .a4 .head { display: flex; justify-content: space-between; align-items: flex-start; }
+  .a4 .who { font-size: 20px; font-weight: bold; }
+</style>
+
+<!-- 1. A plain thermal docket. The control: if this fails, something is badly wrong. -->
+<div class="receipt thermal" id="plain-docket"
+     data-truth='{"supplier":"BUNNINGS WAREHOUSE","abn":"26008672179","date":"2026-08-19","total":184.20,"gst":16.75,"reference":"4471-0088-2210"}'>
+  <div class="c big">BUNNINGS WAREHOUSE</div>
+  <div class="c">UNDERWOOD QLD 4119</div>
+  <div class="c">ABN 26 008 672 179</div>
+  <hr>
+  <div>TAX INVOICE</div>
+  <div>Docket: 4471-0088-2210</div>
+  <div>19/08/2026 14:32</div>
+  <hr>
+  <div class="row"><span>FENCE BRACKET GALV x12</span><span>96.00</span></div>
+  <div class="row"><span>SCREWS 8G 50MM BOX</span><span>88.20</span></div>
+  <hr>
+  <div class="row"><span>SUBTOTAL</span><span>184.20</span></div>
+  <div class="row"><span>TOTAL</span><span>$184.20</span></div>
+  <div class="row"><span>EFTPOS</span><span>184.20</span></div>
+  <hr>
+  <div class="row"><span>GST INCLUDED</span><span>16.75</span></div>
+</div>
+
+<!-- 2. Faded to the point of being hard to read. -->
+<div class="receipt thermal" id="faded-thermal"
+     data-truth='{"supplier":"BUNNINGS WAREHOUSE","abn":"26008672179","date":"2026-08-19","total":184.20,"gst":16.75,"reference":"4471-0088-2210"}'>
+  <div class="c big">BUNNINGS WAREHOUSE</div>
+  <div class="c">UNDERWOOD QLD 4119</div>
+  <div class="c">ABN 26 008 672 179</div>
+  <hr>
+  <div>TAX INVOICE</div>
+  <div>Docket: 4471-0088-2210</div>
+  <div>19/08/2026 14:32</div>
+  <hr>
+  <div class="row"><span>FENCE BRACKET GALV x12</span><span>96.00</span></div>
+  <div class="row"><span>SCREWS 8G 50MM BOX</span><span>88.20</span></div>
+  <hr>
+  <div class="row"><span>SUBTOTAL</span><span>184.20</span></div>
+  <div class="row"><span>TOTAL</span><span>$184.20</span></div>
+  <hr>
+  <div class="row"><span>GST INCLUDED</span><span>16.75</span></div>
+</div>
+
+<!-- 3. Condensed face. -->
+<div class="receipt thermal" id="condensed-font"
+     data-truth='{"supplier":"MITRE 10 SLACKS CREEK","abn":"17000032128","date":"2026-09-01","total":412.75,"gst":37.52,"reference":"INV-88204"}'>
+  <div class="c big">MITRE 10 SLACKS CREEK</div>
+  <div class="c">ABN 17 000 032 128</div>
+  <hr>
+  <div>TAX INVOICE INV-88204</div>
+  <div>01/09/2026 09:14</div>
+  <hr>
+  <div class="row"><span>POST MIX CONCRETE 20KG x14</span><span>168.00</span></div>
+  <div class="row"><span>TREATED PINE SLEEPER x8</span><span>196.75</span></div>
+  <div class="row"><span>GALV BRACKET PACK</span><span>48.00</span></div>
+  <hr>
+  <div class="row"><span>SUBTOTAL</span><span>412.75</span></div>
+  <div class="row"><span>TOTAL</span><span>$412.75</span></div>
+  <div class="row"><span>VISA</span><span>412.75</span></div>
+  <hr>
+  <div class="row"><span>TOTAL GST</span><span>37.52</span></div>
+</div>
+
+<!-- 4. Snapped at an angle. -->
+<div class="receipt thermal" id="skewed-shot"
+     data-truth='{"supplier":"AMPOL FOODARY","abn":"17000032128","date":"2026-09-03","total":96.40,"gst":8.24,"reference":"R-99812"}'>
+  <div class="c big">AMPOL FOODARY</div>
+  <div class="c">YATALA SOUTH</div>
+  <div class="c">ABN 17 000 032 128</div>
+  <hr>
+  <div>TAX INVOICE R-99812</div>
+  <div>03/09/2026 06:48</div>
+  <hr>
+  <div class="row"><span>ULP 91 48.22L @ 1.879</span><span>90.60</span></div>
+  <div class="row"><span>MEAT PIE</span><span>5.80</span></div>
+  <hr>
+  <div class="row"><span>TOTAL</span><span>96.40</span></div>
+  <div class="row"><span>CASH</span><span>100.00</span></div>
+  <div class="row"><span>CHANGE</span><span>3.60</span></div>
+  <hr>
+  <div class="row"><span>TOTAL GST</span><span>8.24</span></div>
+</div>
+
+<!-- 5. Dot matrix, as older hire-company printers still produce. -->
+<div class="receipt thermal" id="dot-matrix"
+     data-truth='{"supplier":"COATES HIRE UNDERWOOD","abn":"63555777650","date":"2026-08-24","total":561.00,"gst":51.00,"reference":"H-4471902"}'>
+  <div class="c big">COATES HIRE UNDERWOOD</div>
+  <div class="c">ABN 63 555 777 650</div>
+  <hr>
+  <div>TAX INVOICE H-4471902</div>
+  <div>24/08/2026</div>
+  <hr>
+  <div class="row"><span>EXCAVATOR 1.7T 2 DAYS</span><span>440.00</span></div>
+  <div class="row"><span>FLOAT DELIVERY</span><span>121.00</span></div>
+  <hr>
+  <div class="row"><span>TOTAL</span><span>561.00</span></div>
+  <div class="row"><span>ACCOUNT</span><span>561.00</span></div>
+  <hr>
+  <div class="row"><span>GST</span><span>51.00</span></div>
+</div>
+
+<!-- 6. A long docket: many line items, more numbers to be confused by. -->
+<div class="receipt thermal" id="long-docket"
+     data-truth='{"supplier":"REECE PLUMBING LOGAN","abn":"41222333480","date":"2026-08-27","total":1284.35,"gst":116.76,"reference":"D-220841"}'>
+  <div class="c big">REECE PLUMBING LOGAN</div>
+  <div class="c">ABN 41 222 333 480</div>
+  <hr>
+  <div>TAX INVOICE D-220841</div>
+  <div>27/08/2026 11:05</div>
+  <hr>
+  <div class="row"><span>PVC PIPE 90MM 6M x4</span><span>184.00</span></div>
+  <div class="row"><span>PVC ELBOW 90MM x12</span><span>72.60</span></div>
+  <div class="row"><span>PVC TEE 90MM x6</span><span>58.20</span></div>
+  <div class="row"><span>SOLVENT CEMENT 500ML</span><span>34.90</span></div>
+  <div class="row"><span>PRIMER 500ML</span><span>28.40</span></div>
+  <div class="row"><span>SKIMMER BOX ASSY</span><span>212.00</span></div>
+  <div class="row"><span>RETURN EYEBALL x2</span><span>46.80</span></div>
+  <div class="row"><span>BALL VALVE 50MM x3</span><span>141.00</span></div>
+  <div class="row"><span>PUMP UNION SET</span><span>88.45</span></div>
+  <div class="row"><span>FLEX HOSE 50MM 3M</span><span>67.20</span></div>
+  <div class="row"><span>HOSE CLAMP x20</span><span>38.00</span></div>
+  <div class="row"><span>THREAD TAPE x10</span><span>19.50</span></div>
+  <div class="row"><span>PIPE CLIP 90MM x24</span><span>72.00</span></div>
+  <div class="row"><span>BACKWASH HOSE 15M</span><span>129.00</span></div>
+  <div class="row"><span>SAND FILTER MEDIA 25KG</span><span>92.30</span></div>
+  <hr>
+  <div class="row"><span>SUBTOTAL</span><span>1284.35</span></div>
+  <div class="row"><span>TOTAL</span><span>$1,284.35</span></div>
+  <div class="row"><span>ON ACCOUNT</span><span>1284.35</span></div>
+  <hr>
+  <div class="row"><span>GST INCLUDED</span><span>116.76</span></div>
+</div>
+
+<!-- 7. The one that matters: an A4 multi-column trade invoice. The label and its amount
+     sit in different columns, which is what defeats matching on a line of text. -->
+<div class="receipt a4" id="trade-invoice"
+     data-truth='{"supplier":"REECE PTY LTD","abn":"84004097090","date":"2026-08-27","total":1412.79,"gst":128.44,"reference":"INV-220841"}'>
+  <div class="head">
+    <div>
+      <div class="who">REECE PTY LTD</div>
+      <div>118 Kingston Road, Underwood QLD 4119</div>
+      <div>ABN 84 004 097 090</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:18px;font-weight:bold">TAX INVOICE</div>
+      <div>Invoice No: INV-220841</div>
+      <div>Date: 27/08/2026</div>
+      <div>Account: YARVO POOLS</div>
+    </div>
+  </div>
+  <table>
+    <tr><th>Code</th><th>Description</th><th class="n">Qty</th><th class="n">Unit</th><th class="n">Amount</th></tr>
+    <tr><td>PVC090</td><td>PVC Pressure Pipe 90mm x 6m</td><td class="n">4</td><td class="n">46.00</td><td class="n">184.00</td></tr>
+    <tr><td>ELB090</td><td>PVC Elbow 90mm</td><td class="n">12</td><td class="n">6.05</td><td class="n">72.60</td></tr>
+    <tr><td>SKM100</td><td>Skimmer Box Assembly</td><td class="n">1</td><td class="n">212.00</td><td class="n">212.00</td></tr>
+    <tr><td>BVL050</td><td>Ball Valve 50mm</td><td class="n">3</td><td class="n">47.00</td><td class="n">141.00</td></tr>
+    <tr><td>FLT025</td><td>Sand Filter Media 25kg</td><td class="n">6</td><td class="n">92.30</td><td class="n">553.80</td></tr>
+    <tr><td>DEL001</td><td>Delivery to site</td><td class="n">1</td><td class="n">85.00</td><td class="n">85.00</td></tr>
+  </table>
+  <div class="totals">
+    <div class="row"><span>Subtotal (ex GST)</span><span>1284.35</span></div>
+    <div class="row"><span>GST 10%</span><span>128.44</span></div>
+    <div class="row grand"><span>TOTAL DUE</span><span>$1,412.79</span></div>
+  </div>
+</div>
+
+<!-- ============================================================================
+     The hard set. Six conditions a docket actually turns up in, added because the
+     first seven all reached 6/6 and a saturated benchmark cannot measure a fix.
+     ============================================================================ -->
+<style>
+  /* A shadow falling across the docket, which is what a body leaning over it does.
+     A global threshold gives up on this: one side blows out while the other blocks up. */
+  #shadow-cast { position: relative; }
+  #shadow-cast::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(105deg, rgba(0,0,0,.02) 0%, rgba(0,0,0,.06) 38%, rgba(0,0,0,.55) 62%, rgba(0,0,0,.66) 100%); }
+
+  /* Sun on the paper: the top half is blown out to near white. */
+  #glare-blowout { position: relative; }
+  #glare-blowout::after { content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 120% 55% at 42% 12%, rgba(255,255,255,.94) 0%, rgba(255,255,255,.72) 40%, rgba(255,255,255,0) 72%); }
+
+  /* Thermal paper that has been in a hot ute for a month. */
+  #severe-fade { color: #a8a5a2; filter: contrast(.34) brightness(1.08); }
+  #severe-fade .big { color: #9d9a97; }
+
+  /* Photographed in a shed at dusk: dark, and grainy with sensor noise. */
+  #low-light { position: relative; filter: brightness(.42) contrast(.9); }
+  #low-light::after { content: ""; position: absolute; inset: 0; opacity: .5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }
+
+  /* Focus missed, which a phone does at close range on a moving hand. */
+  #soft-focus { filter: blur(1.15px) contrast(.86); }
+
+  /* Crumpled: the docket has been in a pocket, so the print bends across the page. */
+  #crumpled { position: relative; transform: perspective(700px) rotateX(11deg) rotate(-2.2deg); }
+  #crumpled::after { content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(96deg, rgba(0,0,0,.13) 0 3px, rgba(255,255,255,.16) 3px 26px, rgba(0,0,0,.08) 26px 34px); }
+</style>
+
+<div class="receipt thermal" id="shadow-cast"
+     data-truth='{"supplier":"BUNNINGS WAREHOUSE","abn":"26008672179","date":"2026-08-19","total":184.20,"gst":16.75,"reference":"4471-0088-2210"}'>
+  <div class="c big">BUNNINGS WAREHOUSE</div>
+  <div class="c">ABN 26 008 672 179</div>
+  <hr>
+  <div>TAX INVOICE</div>
+  <div>Docket: 4471-0088-2210</div>
+  <div>19/08/2026 14:32</div>
+  <hr>
+  <div class="row"><span>FENCE BRACKET GALV x12</span><span>96.00</span></div>
+  <div class="row"><span>SCREWS 8G 50MM BOX</span><span>88.20</span></div>
+  <hr>
+  <div class="row"><span>SUBTOTAL</span><span>184.20</span></div>
+  <div class="row"><span>TOTAL</span><span>$184.20</span></div>
+  <hr>
+  <div class="row"><span>GST INCLUDED</span><span>16.75</span></div>
+</div>
+
+<div class="receipt thermal" id="glare-blowout"
+     data-truth='{"supplier":"MITRE 10 SLACKS CREEK","abn":"17000032128","date":"2026-09-01","total":412.75,"gst":37.52,"reference":"INV-88204"}'>
+  <div class="c big">MITRE 10 SLACKS CREEK</div>
+  <div class="c">ABN 17 000 032 128</div>
+  <hr>
+  <div>TAX INVOICE INV-88204</div>
+  <div>01/09/2026 09:14</div>
+  <hr>
+  <div class="row"><span>POST MIX CONCRETE 20KG x14</span><span>168.00</span></div>
+  <div class="row"><span>TREATED PINE SLEEPER x8</span><span>196.75</span></div>
+  <div class="row"><span>GALV BRACKET PACK</span><span>48.00</span></div>
+  <hr>
+  <div class="row"><span>SUBTOTAL</span><span>412.75</span></div>
+  <div class="row"><span>TOTAL</span><span>$412.75</span></div>
+  <hr>
+  <div class="row"><span>TOTAL GST</span><span>37.52</span></div>
+</div>
+
+<div class="receipt thermal" id="severe-fade"
+     data-truth='{"supplier":"COATES HIRE UNDERWOOD","abn":"63555777650","date":"2026-08-24","total":561.00,"gst":51.00,"reference":"H-4471902"}'>
+  <div class="c big">COATES HIRE UNDERWOOD</div>
+  <div class="c">ABN 63 555 777 650</div>
+  <hr>
+  <div>TAX INVOICE H-4471902</div>
+  <div>24/08/2026</div>
+  <hr>
+  <div class="row"><span>EXCAVATOR 1.7T 2 DAYS</span><span>440.00</span></div>
+  <div class="row"><span>FLOAT DELIVERY</span><span>121.00</span></div>
+  <hr>
+  <div class="row"><span>TOTAL</span><span>561.00</span></div>
+  <hr>
+  <div class="row"><span>GST</span><span>51.00</span></div>
+</div>
+
+<div class="receipt thermal" id="low-light"
+     data-truth='{"supplier":"AMPOL FOODARY","abn":"17000032128","date":"2026-09-03","total":96.40,"gst":8.24,"reference":"R-99812"}'>
+  <div class="c big">AMPOL FOODARY</div>
+  <div class="c">ABN 17 000 032 128</div>
+  <hr>
+  <div>TAX INVOICE R-99812</div>
+  <div>03/09/2026 06:48</div>
+  <hr>
+  <div class="row"><span>ULP 91 48.22L @ 1.879</span><span>90.60</span></div>
+  <div class="row"><span>MEAT PIE</span><span>5.80</span></div>
+  <hr>
+  <div class="row"><span>TOTAL</span><span>96.40</span></div>
+  <div class="row"><span>CASH</span><span>100.00</span></div>
+  <hr>
+  <div class="row"><span>TOTAL GST</span><span>8.24</span></div>
+</div>
+
+<div class="receipt thermal" id="soft-focus"
+     data-truth='{"supplier":"REECE PLUMBING LOGAN","abn":"41222333480","date":"2026-08-27","total":1284.35,"gst":116.76,"reference":"D-220841"}'>
+  <div class="c big">REECE PLUMBING LOGAN</div>
+  <div class="c">ABN 41 222 333 480</div>
+  <hr>
+  <div>TAX INVOICE D-220841</div>
+  <div>27/08/2026 11:05</div>
+  <hr>
+  <div class="row"><span>SKIMMER BOX ASSY</span><span>212.00</span></div>
+  <div class="row"><span>BALL VALVE 50MM x3</span><span>141.00</span></div>
+  <div class="row"><span>SAND FILTER MEDIA 25KG</span><span>92.30</span></div>
+  <hr>
+  <div class="row"><span>SUBTOTAL</span><span>1284.35</span></div>
+  <div class="row"><span>TOTAL</span><span>1284.35</span></div>
+  <hr>
+  <div class="row"><span>GST INCLUDED</span><span>116.76</span></div>
+</div>
+
+<div class="receipt thermal" id="crumpled"
+     data-truth='{"supplier":"BUNNINGS WAREHOUSE","abn":"26008672179","date":"2026-08-19","total":184.20,"gst":16.75,"reference":"4471-0088-2210"}'>
+  <div class="c big">BUNNINGS WAREHOUSE</div>
+  <div class="c">ABN 26 008 672 179</div>
+  <hr>
+  <div>TAX INVOICE</div>
+  <div>Docket: 4471-0088-2210</div>
+  <div>19/08/2026 14:32</div>
+  <hr>
+  <div class="row"><span>FENCE BRACKET GALV x12</span><span>96.00</span></div>
+  <div class="row"><span>SCREWS 8G 50MM BOX</span><span>88.20</span></div>
+  <hr>
+  <div class="row"><span>SUBTOTAL</span><span>184.20</span></div>
+  <div class="row"><span>TOTAL</span><span>$184.20</span></div>
+  <hr>
+  <div class="row"><span>GST INCLUDED</span><span>16.75</span></div>
+</div>

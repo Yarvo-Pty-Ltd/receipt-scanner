@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yarvo Receipts</title>
+<meta name="description" content="Photograph a receipt and file it in the Yarvo receipts record.">
+<meta name="robots" content="noindex,nofollow">
+<!-- GitHub Pages sends no headers of our choosing, so the policy rides in the page. connect-src names
+     GitHub's API because that is where a receipt is filed; nothing else leaves this origin.
+     wasm-unsafe-eval lets the OCR engine instantiate its WebAssembly and permits no eval of JavaScript.
+     frame-ancestors cannot be set from a meta tag, which is the one protection the move lost. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; child-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#E1D2BF">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preload" href="assets/fonts/gfsdidot-v18-Jqzh5TybZ9vZMWFssvwSEO3H.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <span class="logo">Yarvo<sup>&trade;</sup></span>
+    <span class="wordmark">Receipts</span>
+  </div>
+</header>
+
+<main>
+
+  <p class="pending" id="pending"></p>
+
+  <!-- 1. CAPTURE ---------------------------------------------------------- -->
+  <section class="card" id="stage-capture">
+    <h1>Send a receipt</h1>
+    <p class="lede">Photograph the receipt or pick a file. The fields are read off it for
+      you, then you check them and send. It is filed in the Yarvo receipts record.</p>
+
+    <!-- The live scanner, shown only where the browser will open a camera stream. It
+         replaces the camera input rather than sitting beside it: three ways to take one
+         photograph is a choice nobody on a site wants to make. -->
+    <button type="button" class="drop" id="scan-start" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8.5V5.5A1.5 1.5 0 0 1 4.5 4h3M16.5 4h3A1.5 1.5 0 0 1 21 5.5v3M21 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M7.5 20h-3A1.5 1.5 0 0 1 3 18.5v-3"/>
+        <path d="M7 9.5h10M7 12.5h10M7 15.5h6"/>
+      </svg>
+      <b>Scan a receipt</b>
+      <small>Hold the phone over it and it takes the photo itself</small>
+    </button>
+
+    <!-- Two inputs, not one. Android Chrome treats capture="environment" as "camera only"
+         and drops the file picker entirely, so a single input cannot offer both. -->
+    <label class="drop" id="drop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2a1.5 1.5 0 0 0 1.28-.72l.84-1.4A1.5 1.5 0 0 1 10.1 4h3.8a1.5 1.5 0 0 1 1.28.88l.84 1.4A1.5 1.5 0 0 0 17.3 7h2.2A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/>
+        <circle cx="12" cy="12.8" r="3.4"/>
+      </svg>
+      <b>Take a photo</b>
+      <small>Opens the camera on a phone</small>
+      <input type="file" id="camera" accept="image/*" capture="environment">
+    </label>
+
+    <p class="or">or</p>
+
+    <label class="pick" id="pick">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/>
+      </svg>
+      <span>Choose an image or PDF already on this device</span>
+      <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf">
+    </label>
+
+    <p class="msg bad" id="capture-msg" role="alert"></p>
+  </section>
+
+  <!-- 2. SCAN ------------------------------------------------------------- -->
+  <section class="card" id="stage-scan" hidden>
+    <p class="eyebrow">Step 1 of 3: hold it over the receipt</p>
+    <div class="viewfinder">
+      <video id="scan-video" playsinline muted autoplay></video>
+      <canvas class="overlay" id="scan-overlay"></canvas>
+      <p class="hint" id="scan-hint" role="status" aria-live="polite">Position the receipt in view</p>
+    </div>
+    <div class="shutterbar">
+      <button type="button" class="linky" id="scan-cancel">Cancel</button>
+      <button type="button" class="shutter" id="scan-shoot" aria-label="Take the photo now"></button>
+      <span class="counterweight" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <!-- 3. ADJUST ----------------------------------------------------------- -->
+  <section class="card" id="stage-adjust" hidden>
+    <p class="eyebrow">Check the corners</p>
+    <div class="adjust" id="adjust-frame">
+      <canvas id="adjust-canvas"></canvas>
+    </div>
+    <p class="msg note" id="adjust-msg"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="adjust-retake">Retake</button>
+      <button type="button" class="btn" id="adjust-use">Use this scan</button>
+    </div>
+  </section>
+
+  <!-- 4. READING ---------------------------------------------------------- -->
+  <section class="card" id="stage-reading" hidden>
+    <p class="eyebrow">Step 2 of 3</p>
+    <img class="preview" id="reading-preview" alt="The receipt you just captured">
+    <p class="reading" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>
+      <span id="reading-text">Reading the receipt&hellip;</span></p>
+  </section>
+
+  <!-- 3. REVIEW ----------------------------------------------------------- -->
+  <section class="card" id="stage-review" hidden>
+    <p class="eyebrow">Step 3 of 3: check before sending</p>
+    <img class="preview" id="review-preview" alt="The receipt being submitted">
+
+    <form id="form" novalidate>
+      <label class="f"><span>Supplier</span>
+        <input class="field" name="supplier" id="f-supplier" autocomplete="off" placeholder="Bunnings Warehouse" required></label>
+
+      <label class="f"><span>Store</span>
+        <input class="field" name="store" id="f-store" autocomplete="off" placeholder="The branch on the receipt, if it shows one"></label>
+
+      <div class="pair">
+        <label class="f"><span>Date</span>
+          <input class="field" name="date" id="f-date" type="date" required></label>
+        <label class="f"><span>Time</span>
+          <input class="field" name="time" id="f-time" type="time"></label>
+      </div>
+
+      <label class="f"><span>External reference</span>
+        <input class="field" name="reference" id="f-reference" autocomplete="off" placeholder="Optional"></label>
+
+      <div class="pair">
+        <label class="f"><span>Total (AUD)</span>
+          <input class="field" name="total" id="f-total" type="text" inputmode="decimal" placeholder="0.00" required></label>
+        <label class="f"><span>GST (AUD)</span>
+          <input class="field" name="gst" id="f-gst" type="text" inputmode="decimal" placeholder="0.00" required></label>
+      </div>
+
+      <label class="f"><span>Supplier ABN</span>
+        <input class="field" name="abn" id="f-abn" autocomplete="off" inputmode="numeric" placeholder="Leave blank if the receipt has none"></label>
+
+      <!-- Read only: each product code listed passed its check digit, and the photo is the record. -->
+      <div class="f items" id="items" hidden>
+        <span id="items-label">Items</span>
+        <ul id="items-list" aria-labelledby="items-label"></ul>
+      </div>
+
+      <p class="msg note" id="read-msg"></p>
+
+      <div class="pair">
+        <label class="f"><span>Purchased by</span>
+          <input class="field" name="purchasedBy" id="f-by" autocomplete="name" placeholder="Who bought it" required></label>
+        <label class="f"><span>Paid by</span>
+          <select class="field" name="payment" id="f-payment" required></select></label>
+      </div>
+
+      <label class="tick"><input type="checkbox" id="f-other-sender"> Someone else is sending this for them</label>
+      <label class="f" id="sent-by-row" hidden><span>Sent by</span>
+        <input class="field" name="sentBy" id="f-sent-by" autocomplete="name" placeholder="Who is sending it"></label>
+
+      <div class="pair">
+        <label class="f" id="category-row"><span>Category</span>
+          <select class="field" name="category" id="f-category" required></select></label>
+        <label class="f"><span>Job or site</span>
+          <input class="field" name="job" id="f-job" list="jobs" autocomplete="off" placeholder="Optional">
+          <datalist id="jobs"></datalist></label>
+      </div>
+
+      <label class="f"><span>Note</span>
+        <textarea class="field" name="note" id="f-note" placeholder="Anything accounts needs to know"></textarea></label>
+
+      <p class="msg bad" id="form-msg" role="alert"></p>
+
+      <div class="actions">
+        <button type="button" class="btn ghost" id="discard">Start again</button>
+        <button type="submit" class="btn" id="send">Send receipt</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 4. SENT ------------------------------------------------------------- -->
+  <section class="card sent" id="stage-sent" hidden>
+    <div class="tick">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 12.5l5.2 5.2L20 7"/>
+      </svg>
+    </div>
+    <h1 id="sent-title">Receipt filed</h1>
+    <p class="lede" id="sent-lede"></p>
+    <dl id="sent-detail"></dl>
+    <div class="actions">
+      <button type="button" class="btn wide" id="again">Send another</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- No ABN or licence number: this is an internal tool, not a customer-facing page, so
+     the legal identifiers the website has to carry are just noise here. -->
+<footer>
+  <details class="key" id="key-setup">
+    <summary>Receipts code</summary>
+    <p id="key-state"></p>
+    <form id="key-form" autocomplete="off">
+      <input class="field" id="key-input" type="password" aria-label="Receipts code" placeholder="github_pat_..." spellcheck="false">
+      <button type="submit" class="btn ghost">Save code</button>
+    </form>
+  </details>
+  <b>Yarvo Pools Pty Ltd</b><br>
+  Receipts are read on this phone and filed in a private Yarvo repository on GitHub.
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

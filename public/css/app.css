@@ -1,0 +1,272 @@
+/* =====================================================================
+   YARVO — RECEIPT SCANNER
+   Themed from the website. The TOKENS block below is copied verbatim from
+   Website/yarvo-website/css/styles.css, which generates it from
+   brand/yarvo.dna.json. Do not retune a value here: change the DNA, re-run
+   the site's dna-to-css.py, and copy the block across again.
+   ===================================================================== */
+
+/* >>> BEGIN TOKENS — copied from the website, do not hand edit <<< */
+:root{
+  --teal:#008A8A;
+  --teal-dark:#0A6E6E;
+  --sand:#ECE0D0;
+  --cream:#E1D2BF;
+  --page:#FBF9F5;
+  --ink:#463C32;
+  --ink-soft:#6B655C;
+  --line:#DAD2C4;
+  --line-hard:#C3B8A5;
+  --shadow-card:0 16px 34px rgba(70,60,50,.32);
+  --slide-dur:.3s;
+  --slide-ease:cubic-bezier(.4,0,.2,1);
+  --font-display:'GFS Didot',Georgia,serif;
+  --font-body:'GFS Didot',Georgia,serif;
+  --font-ui:'Poppins',Arial,sans-serif;
+}
+/* >>> END TOKENS <<< */
+
+/* The brochure has no error state on a light ground — its only one (#F0A08C) lives on
+   the dark contact panel and washes out to unreadable on cream. This is that same
+   terracotta hue darkened until it clears 4.5:1 against --page, so an error reads as
+   the brand's colour rather than a browser red. */
+:root{
+  --bad:#B4462A; --bad-tint:#FBEDE8; --good:#0A6E6E;
+  /* the select chevron, drawn in --ink-soft (#6B655C, %23 is the escaped #) */
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236B655C' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--font-body);color:var(--ink);font-size:18px;
+  -webkit-font-smoothing:antialiased;
+  /* colour first so the form is legible before the 1 MB texture lands: on a site with
+     patchy signal the page must be usable while the background is still downloading */
+  background-color:var(--cream);
+  background-image:url("../assets/brand/bg-pattern.png");
+  background-size:520px 520px;background-repeat:repeat;background-attachment:fixed;
+  min-height:100dvh;
+}
+
+/* ---------------------------------------------------------------------
+   HEADER
+   --------------------------------------------------------------------- */
+header{
+  position:sticky;top:0;z-index:10;
+  background:rgba(251,249,245,.72);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
+  border-bottom:1px solid var(--line);
+}
+.topbar{display:flex;align-items:baseline;gap:12px;max-width:640px;margin:0 auto;padding:16px 20px}
+.logo{font-family:'Inter Tight',var(--font-ui);font-weight:700;font-size:26px;color:var(--teal);letter-spacing:-.04em;line-height:1}
+.logo sup{font-size:10px;font-weight:500;top:-1.1em}
+.wordmark{font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+
+main{max-width:640px;margin:0 auto;padding:24px 20px 56px}
+
+/* ---------------------------------------------------------------------
+   CARDS
+   --------------------------------------------------------------------- */
+.card{background:var(--page);border:1px solid var(--line);border-radius:4px;padding:26px 22px 24px;margin-bottom:20px}
+h1{font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1.1;margin:0 0 8px}
+.lede{font-family:var(--font-ui);font-size:14px;line-height:1.6;color:var(--ink-soft);margin:0 0 22px}
+.eyebrow{font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 14px}
+
+/* ---------------------------------------------------------------------
+   CAPTURE
+   The label IS the control: a file input styled directly is unreliable across
+   phone browsers, so the input sits visually hidden and the whole card is its label.
+   --------------------------------------------------------------------- */
+/* One rule for two elements: the file capture is a <label> wrapping its input, the live
+   scanner is a <button>, and a button brings its own font and width unless told not to. */
+.drop{position:relative;display:block;width:100%;border:1.5px dashed var(--line-hard);border-radius:4px;background:var(--sand);
+      padding:44px 20px;text-align:center;cursor:pointer;transition:border-color .18s,background .18s;
+      font-family:inherit;font-size:inherit;color:inherit;appearance:none;-webkit-appearance:none}
+.drop:hover,.drop:focus-within,.drop.over{border-color:var(--teal);background:#F2E9DC}
+.drop svg{width:44px;height:44px;color:var(--teal);margin-bottom:12px}
+.drop b{display:block;font-family:var(--font-display);font-weight:400;font-size:24px;margin-bottom:6px}
+.drop small{display:block;font-family:var(--font-ui);font-size:13px;color:var(--ink-soft)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+.or{font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+     color:var(--ink-soft);text-align:center;margin:14px 0;position:relative}
+.or::before,.or::after{content:"";position:absolute;top:50%;width:calc(50% - 26px);height:1px;background:var(--line)}
+.or::before{left:0}
+.or::after{right:0}
+
+.pick{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;
+      border:1px solid var(--line);border-radius:4px;background:#fff;padding:16px 18px;cursor:pointer;
+      font-family:var(--font-ui);font-size:13.5px;color:var(--ink);text-align:left;
+      transition:border-color .18s,background .18s}
+.pick:hover,.pick:focus-within{border-color:var(--teal);background:#F7FBFB}
+.pick svg{width:20px;height:20px;color:var(--teal);flex:0 0 auto}
+.pick input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+.preview{display:block;width:100%;max-height:44vh;object-fit:contain;background:var(--sand);border:1px solid var(--line);border-radius:4px;margin-bottom:18px}
+
+/* ---------------------------------------------------------------------
+   SCAN
+   The viewfinder is the one dark surface in the app, because a camera preview
+   with cream around it reads as a photograph of a page rather than a live view.
+   --------------------------------------------------------------------- */
+.viewfinder{position:relative;border-radius:4px;overflow:hidden;background:#1E1A16;
+            aspect-ratio:3/4;max-height:66vh;margin-bottom:18px}
+.viewfinder video{display:block;width:100%;height:100%;object-fit:cover;background:#1E1A16}
+.viewfinder .overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.viewfinder .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+                  margin:0;padding:9px 16px;border-radius:999px;white-space:nowrap;
+                  background:rgba(30,26,22,.72);color:#fff;
+                  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+                  font-family:var(--font-ui);font-size:13px;font-weight:500}
+
+/* The shutter sits centre stage with Cancel beside it, and the empty span opposite keeps
+   it centred on the card rather than on what is left over after the word Cancel. */
+.shutterbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.shutterbar .counterweight{display:block}
+.shutter{justify-self:center;width:72px;height:72px;border-radius:50%;cursor:pointer;
+         background:var(--page);border:3px solid var(--teal);
+         box-shadow:inset 0 0 0 4px var(--page),inset 0 0 0 10px var(--teal);
+         transition:transform .15s}
+.shutter:active{transform:scale(.94)}
+.linky{justify-self:start;background:none;border:none;padding:8px 0;cursor:pointer;
+       font-family:var(--font-ui);font-size:13.5px;color:var(--ink-soft);text-decoration:underline}
+.linky:hover{color:var(--teal)}
+
+/* ---------------------------------------------------------------------
+   ADJUST
+   --------------------------------------------------------------------- */
+.adjust{position:relative;margin-bottom:16px;touch-action:none;-webkit-user-select:none;user-select:none}
+.adjust canvas{display:block;width:100%;border-radius:4px;background:var(--sand)}
+/* 44 px of target with a 16 px dot inside it: the thumb needs the target, the eye needs
+   to see the corner it is on. */
+.handle{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;
+        border:none;background:none;cursor:grab;touch-action:none}
+.handle::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;
+               margin:-8px 0 0 -8px;border-radius:50%;background:var(--page);
+               border:3px solid var(--teal);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.handle:active{cursor:grabbing}
+.handle:focus-visible{outline:none}
+.handle:focus-visible::after{box-shadow:0 0 0 4px rgba(0,138,138,.45)}
+
+/* ---------------------------------------------------------------------
+   FORM
+   --------------------------------------------------------------------- */
+form{display:flex;flex-direction:column;gap:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:460px){.pair{grid-template-columns:1fr}}
+label.f{display:block}
+.f > span{display:block;font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px}
+/* 18px is above iOS Safari's 16px zoom-on-focus threshold: anything smaller makes the
+   phone zoom in the moment a field is tapped and throws the layout sideways mid-form. */
+.field{
+  display:block;width:100%;font-family:var(--font-body);font-size:18px;color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:3px;padding:14px;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+select.field{appearance:none;-webkit-appearance:none;background-image:var(--chev);
+             background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px;padding-right:38px}
+.field::placeholder{color:#A79E90}
+.field:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,138,138,.14)}
+textarea.field{min-height:82px;resize:vertical;font-size:17px}
+.tick{display:flex;align-items:center;gap:10px;font-family:var(--font-ui);font-size:14px;color:var(--ink);margin:0 0 18px;cursor:pointer}
+.tick input{width:20px;height:20px;margin:0;accent-color:var(--teal)}
+
+/* Not an error: the field is filled in and sendable, but the reader could not vouch for
+   it. A warm outline and a dotted underline, no shake, so it reads as "look at this"
+   rather than "you did something wrong". */
+.field.unsure{border-color:var(--line-hard);background:#FDF8F0;box-shadow:inset 0 -2px 0 0 var(--line-hard)}
+.field.unsure:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,138,138,.14)}
+
+/* Two signals on a rejected field, never motion alone: the border and fill turn the
+   error colour and it shakes once. The colour outlives the shake, so which field was
+   wrong is still answerable after the movement is over. */
+.field.bad{border-color:var(--bad);background:var(--bad-tint);animation:field-shake .36s ease}
+.field.bad:focus{border-color:var(--bad);box-shadow:0 0 0 3px rgba(180,70,42,.16)}
+@keyframes field-shake{
+  0%,100%{transform:translateX(0)}
+  15%,45%,75%{transform:translateX(-8px)}
+  30%,60%,90%{transform:translateX(8px)}
+}
+
+/* The item lines read off the docket. Read only, so a list in the field's frame rather than a column
+   of inputs: the description, the amounts on the right, the product code under both. */
+.items ul{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:3px}
+.items li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 14px;border-top:1px solid var(--line);
+          font-family:var(--font-ui);font-size:14px;line-height:1.4;color:var(--ink)}
+.items li:first-child{border-top:none}
+.items li b{font-weight:600;white-space:nowrap}
+.items li small{grid-column:1 / -1;font-size:12px;letter-spacing:.04em;color:var(--ink-soft)}
+/* A docket with items is categorised item by item: the picker sits under each item's code. */
+.items li select{grid-column:1 / -1;margin-top:6px;padding-top:10px;padding-bottom:10px}
+.items.unsure ul{border-color:var(--line-hard);background:#FDF8F0;box-shadow:inset 0 -2px 0 0 var(--line-hard)}
+
+/* ---------------------------------------------------------------------
+   MESSAGES
+   --------------------------------------------------------------------- */
+.msg{font-family:var(--font-ui);font-size:13.5px;line-height:1.55;margin:0;padding:12px 14px;border-radius:3px;border-left:3px solid}
+.msg:empty{display:none}
+.msg.bad{color:var(--bad);background:var(--bad-tint);border-color:var(--bad)}
+.msg.note{color:var(--ink);background:var(--sand);border-color:var(--line-hard)}
+.msg.ok{color:var(--good);background:#E6F2F0;border-color:var(--teal)}
+.msg ul{margin:6px 0 0;padding-left:18px}
+.msg li{margin:3px 0}
+
+/* ---------------------------------------------------------------------
+   BUTTONS
+   --------------------------------------------------------------------- */
+.btn{
+  display:inline-block;font-family:var(--font-ui);font-weight:600;letter-spacing:.1em;
+  text-decoration:none;text-align:center;
+  text-transform:uppercase;font-size:14px;background:var(--teal);color:#fff;border:none;border-radius:3px;
+  padding:18px 32px;cursor:pointer;transition:background .15s,transform .15s;
+}
+.btn:hover{background:var(--teal-dark)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.ghost:hover{background:var(--teal);color:#fff}
+.btn.wide{width:100%}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+.actions .btn{flex:1 1 150px}
+
+/* ---------------------------------------------------------------------
+   READING / SENT
+   --------------------------------------------------------------------- */
+.reading{display:flex;align-items:center;gap:14px;font-family:var(--font-ui);font-size:14px;color:var(--ink-soft)}
+.spin{width:22px;height:22px;border:2px solid var(--line-hard);border-top-color:var(--teal);border-radius:50%;animation:spin .7s linear infinite;flex:0 0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.sent{text-align:center}
+.sent .lede{margin-bottom:0}
+.sent .tick{width:62px;height:62px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;margin:0 auto 18px}
+.sent .tick svg{width:30px;height:30px}
+.sent h1{font-size:30px}
+.sent .actions{margin-top:22px}
+.sent dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;text-align:left;font-family:var(--font-ui);font-size:13.5px;margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.sent dt{color:var(--ink-soft)}
+.sent dd{margin:0;color:var(--ink)}
+
+.pending{font-family:var(--font-ui);font-size:13px;line-height:1.55;color:var(--ink);margin:0 0 18px;padding:12px 14px;background:var(--sand);border-left:3px solid var(--line-hard);border-radius:3px}
+.pending:empty{display:none}
+.pending .btn{padding:8px 18px;font-size:12px;margin:8px 6px 0 0}
+
+footer{max-width:640px;margin:0 auto;padding:0 20px 40px;font-family:var(--font-ui);font-size:11.5px;line-height:1.7;color:var(--ink-soft)}
+footer b{font-weight:600;color:var(--ink)}
+
+[hidden]{display:none!important}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  /* the spinner is the only thing telling you the request is still in flight, and the
+     error colour is what names the wrong field: neither is decoration to switch off */
+  .spin{animation:spin .7s linear infinite!important}
+}
+
+/* The receipts code, at the foot of the page: open until the phone has one, then out of the way. */
+.key{margin:0 0 18px;padding:12px 14px;background:var(--sand);border-radius:3px}
+.key summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.key p{margin:8px 0}
+.key form{display:flex;gap:8px;flex-wrap:wrap}
+.key .field{flex:1 1 180px;min-width:0}
+.key .btn{padding:8px 18px;font-size:12px}

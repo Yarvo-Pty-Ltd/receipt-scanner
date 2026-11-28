@@ -1,0 +1,12 @@
+node_modules/
+package-lock.json
+.env
+.env.*
+# Real receipts: a clone of the private repo Yarvo-Pty-Ltd/receipts-data, never in this public one.
+receipts/
+captures/
+# The acceptance ledger names this laptop's tailnet; Box Stock keeps its own out the same way.
+gates/
+.unlazy-hook-state.json
+fake-camera.y4m
+*.y4m

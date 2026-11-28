@@ -1,0 +1,476 @@
+{
+  "bunnings-clean": {
+    "text": "BUNNINGS WAREHOUSE\n\nUNDERWOOD QLD 4115\n\nABN 26 008 672 175\nTAX INVOICE\nDocket: 4471-0088-2210\n15/08/2026 14:32\nFENCE BRACKET GALV x12 56.00\nSCREWS 8G 50M BOX 88.20\nsuBTOTAL 184.20\nTOTAL $184.20\nEFTROS 184.20\nGST INCLUDED 16.75\n",
+    "words": [
+      {
+        "text": "BUNNINGS",
+        "confidence": 92
+      },
+      {
+        "text": "WAREHOUSE",
+        "confidence": 96
+      },
+      {
+        "text": "UNDERWOOD",
+        "confidence": 80
+      },
+      {
+        "text": "QLD",
+        "confidence": 90
+      },
+      {
+        "text": "4115",
+        "confidence": 91
+      },
+      {
+        "text": "ABN",
+        "confidence": 76
+      },
+      {
+        "text": "26",
+        "confidence": 92
+      },
+      {
+        "text": "008",
+        "confidence": 92
+      },
+      {
+        "text": "672",
+        "confidence": 69
+      },
+      {
+        "text": "175",
+        "confidence": 87
+      },
+      {
+        "text": "TAX",
+        "confidence": 66
+      },
+      {
+        "text": "INVOICE",
+        "confidence": 92
+      },
+      {
+        "text": "Docket:",
+        "confidence": 88
+      },
+      {
+        "text": "4471-0088-2210",
+        "confidence": 79
+      },
+      {
+        "text": "15/08/2026",
+        "confidence": 94
+      },
+      {
+        "text": "14:32",
+        "confidence": 94
+      },
+      {
+        "text": "FENCE",
+        "confidence": 95
+      },
+      {
+        "text": "BRACKET",
+        "confidence": 93
+      },
+      {
+        "text": "GALV",
+        "confidence": 79
+      },
+      {
+        "text": "x12",
+        "confidence": 96
+      },
+      {
+        "text": "56.00",
+        "confidence": 63
+      },
+      {
+        "text": "SCREWS",
+        "confidence": 71
+      },
+      {
+        "text": "8G",
+        "confidence": 84
+      },
+      {
+        "text": "50M",
+        "confidence": 23
+      },
+      {
+        "text": "BOX",
+        "confidence": 94
+      },
+      {
+        "text": "88.20",
+        "confidence": 84
+      },
+      {
+        "text": "suBTOTAL",
+        "confidence": 79
+      },
+      {
+        "text": "184.20",
+        "confidence": 83
+      },
+      {
+        "text": "TOTAL",
+        "confidence": 96
+      },
+      {
+        "text": "$184.20",
+        "confidence": 94
+      },
+      {
+        "text": "EFTROS",
+        "confidence": 2
+      },
+      {
+        "text": "184.20",
+        "confidence": 83
+      },
+      {
+        "text": "GST",
+        "confidence": 82
+      },
+      {
+        "text": "INCLUDED",
+        "confidence": 82
+      },
+      {
+        "text": "16.75",
+        "confidence": 95
+      }
+    ],
+    "meanConfidence": 81
+  },
+  "ampol-partly-gst-free": {
+    "text": "AMPOL FOODARY\nYATALA SOUTH\n\nABN 17 000 032 128\nTAX INVOICE R-99812\n03/09/2026 06:48\nULP 01 48.22% € 1.879 90.60\nMEAT PIE 5.80\nTOTAL 96.40\ncass 100.00\nCHANGE 3.60\nTOTAL GST 8.24\n",
+    "words": [
+      {
+        "text": "AMPOL",
+        "confidence": 79
+      },
+      {
+        "text": "FOODARY",
+        "confidence": 82
+      },
+      {
+        "text": "YATALA",
+        "confidence": 61
+      },
+      {
+        "text": "SOUTH",
+        "confidence": 96
+      },
+      {
+        "text": "ABN",
+        "confidence": 59
+      },
+      {
+        "text": "17",
+        "confidence": 94
+      },
+      {
+        "text": "000",
+        "confidence": 96
+      },
+      {
+        "text": "032",
+        "confidence": 95
+      },
+      {
+        "text": "128",
+        "confidence": 95
+      },
+      {
+        "text": "TAX",
+        "confidence": 94
+      },
+      {
+        "text": "INVOICE",
+        "confidence": 93
+      },
+      {
+        "text": "R-99812",
+        "confidence": 82
+      },
+      {
+        "text": "03/09/2026",
+        "confidence": 95
+      },
+      {
+        "text": "06:48",
+        "confidence": 80
+      },
+      {
+        "text": "ULP",
+        "confidence": 85
+      },
+      {
+        "text": "01",
+        "confidence": 34
+      },
+      {
+        "text": "48.22%",
+        "confidence": 22
+      },
+      {
+        "text": "€",
+        "confidence": 75
+      },
+      {
+        "text": "1.879",
+        "confidence": 95
+      },
+      {
+        "text": "90.60",
+        "confidence": 66
+      },
+      {
+        "text": "MEAT",
+        "confidence": 95
+      },
+      {
+        "text": "PIE",
+        "confidence": 92
+      },
+      {
+        "text": "5.80",
+        "confidence": 95
+      },
+      {
+        "text": "TOTAL",
+        "confidence": 87
+      },
+      {
+        "text": "96.40",
+        "confidence": 90
+      },
+      {
+        "text": "cass",
+        "confidence": 48
+      },
+      {
+        "text": "100.00",
+        "confidence": 95
+      },
+      {
+        "text": "CHANGE",
+        "confidence": 33
+      },
+      {
+        "text": "3.60",
+        "confidence": 89
+      },
+      {
+        "text": "TOTAL",
+        "confidence": 93
+      },
+      {
+        "text": "GST",
+        "confidence": 96
+      },
+      {
+        "text": "8.24",
+        "confidence": 72
+      }
+    ],
+    "meanConfidence": 80
+  },
+  "bunnings-faded": {
+    "text": "BUNNINGS WAREHOUSE\n\nUNDERWOOD QLD 4115\n\nABN 26 008 672 175\nTAX INVOICE\nDocket: 4471-0088-2210\n15/08/2026 14:32\nFENCE BRACKET GALV x12 56.00\nSCREWS 8G 50M BOX 88.20\nsuBToTAL 184.20\nTOTAL $184.20\nEFTROS 184.20\nGST INCLUDED 16.75\n",
+    "words": [
+      {
+        "text": "BUNNINGS",
+        "confidence": 92
+      },
+      {
+        "text": "WAREHOUSE",
+        "confidence": 96
+      },
+      {
+        "text": "UNDERWOOD",
+        "confidence": 86
+      },
+      {
+        "text": "QLD",
+        "confidence": 86
+      },
+      {
+        "text": "4115",
+        "confidence": 85
+      },
+      {
+        "text": "ABN",
+        "confidence": 78
+      },
+      {
+        "text": "26",
+        "confidence": 92
+      },
+      {
+        "text": "008",
+        "confidence": 93
+      },
+      {
+        "text": "672",
+        "confidence": 79
+      },
+      {
+        "text": "175",
+        "confidence": 72
+      },
+      {
+        "text": "TAX",
+        "confidence": 83
+      },
+      {
+        "text": "INVOICE",
+        "confidence": 75
+      },
+      {
+        "text": "Docket:",
+        "confidence": 91
+      },
+      {
+        "text": "4471-0088-2210",
+        "confidence": 88
+      },
+      {
+        "text": "15/08/2026",
+        "confidence": 87
+      },
+      {
+        "text": "14:32",
+        "confidence": 96
+      },
+      {
+        "text": "FENCE",
+        "confidence": 95
+      },
+      {
+        "text": "BRACKET",
+        "confidence": 92
+      },
+      {
+        "text": "GALV",
+        "confidence": 72
+      },
+      {
+        "text": "x12",
+        "confidence": 96
+      },
+      {
+        "text": "56.00",
+        "confidence": 68
+      },
+      {
+        "text": "SCREWS",
+        "confidence": 86
+      },
+      {
+        "text": "8G",
+        "confidence": 84
+      },
+      {
+        "text": "50M",
+        "confidence": 49
+      },
+      {
+        "text": "BOX",
+        "confidence": 95
+      },
+      {
+        "text": "88.20",
+        "confidence": 90
+      },
+      {
+        "text": "suBToTAL",
+        "confidence": 23
+      },
+      {
+        "text": "184.20",
+        "confidence": 96
+      },
+      {
+        "text": "TOTAL",
+        "confidence": 96
+      },
+      {
+        "text": "$184.20",
+        "confidence": 96
+      },
+      {
+        "text": "EFTROS",
+        "confidence": 2
+      },
+      {
+        "text": "184.20",
+        "confidence": 96
+      },
+      {
+        "text": "GST",
+        "confidence": 39
+      },
+      {
+        "text": "INCLUDED",
+        "confidence": 70
+      },
+      {
+        "text": "16.75",
+        "confidence": 96
+      }
+    ],
+    "meanConfidence": 80
+  },
+  "real-bunnings/camera-app/gutenye": {
+    "text": "SUNNINGS\nwarehouse\nMTGRAVATT\nBUNNINGS GROUP LIHITED\nABN26008672 179\nPh:(07) 3850 4100\nFri 11/09/2026 07:17:23 AM\nRETURNS/INFO DESK R14\nInvoice Nunber Details: B103/01494662\nAccount Nunber:100200300\nYARUO POOLS PIYLTD\n4/20 SAMPLE COURT\nEXAMPLE PARK QLD\nSAM CREW\nPowerPass Sale\n** TAX INVOICE **\nOrder Nunber:\nJob Nunber:92 EXAMPLE STREET\n4892210181954 OUTD00R SURFACE CLEANER RY0BI\n18U SKIN OSC1800\n1@$199.00 $199.00\n9312261107567 FENCE P0ST STEEL ULTRAP0ST\n180CH PREMIUH BLACK 10756\n4@ $17.86 5.08 DISC $71.43\n5@ SubTotal: $270.44\nTotal $270.44\nGST INCLUDED IN THE TOTAL $24.58\nPoverPass $270.44\nCARD NO:900000-100\nRounding $0.00\nchange $0.00\nTotal PowerPass Savings\n$3.76\n\"*\" Indicates non taxable iten(s)\nSB103 R14P154C222543 014-94662-8103-2026-09-11\nYour whole project from start to finish\nVisit Whole of House - Bunnings Trade\nThank you for shopping with Bunnings\nPlease retain receipt for proof of purchase\nHave Your Say\nGive us your in-store experience feedback by scanning\nthe QR code below.",
+    "words": []
+  },
+  "real-bunnings/camera-app/ppu-small": {
+    "text": "ZUNNINS\nn 2 1 00 30\n二 1 F r 11/09/20260717:23 AM 21 7\nRETURNS/INFO DESK R14 223 4\n2 Invoie Nunber Detas: B103/01494662\nAccount Nunber: 100200300\nYARVO POOLS PTY LTD\n4/20 SAMPLE COURT\n EXAMPLE PARK QLD\nSAM CREW ATIUO\nOrder Nunber:\nJob Nunber: 92 EXAMPLE STREET  \n4892210181954 OUTD0OR SURFACE CLEANER RYOBI\n16U SKIN OSC1800\n. 1 @ $199.00 $199.00\n9312261107567 FENCE POST STEEL ULTRAPOST\n180CH PREMIUM BLACK 10756\n4 @ $17.86 6 5.08 DISC $71.44\n 5 @ SubTotal: s270.44\nTota 1 $270.4458\n1 GST INCLUDED IN THE TOTAL $24.58\n\nPouerPaSs $270.44\n CARD NO: 900000-100 $0.00\nRounding MOT2U\nChange\n$0.00 .\nTotal PowerPass Savings 3 6M \n$3.76\n\"*\" Indicates nar taxable iten(s)\nS8103 R14 P154 222543 #014-9462-8103-2026-09-11\nYour whole project from start to finish C  \nVisit Whole of House - Bunnings Trade\n2 Thank you for shapping with Bunnings 3\n 2 2\nA Please retain receiet for proof of purchase\nHave Your Say \n贸\n2\nGive us yaur in-store experience feeback by scanning a\nthe QR code below . 3 \n1\n7",
+    "words": []
+  },
+  "real-bunnings/camera-app/tesseract": {
+    "text": ": i\nZUNNIN\nSe 7 T vATT Cu :\nES ~ M bot Le\n- \\ i fis 3950 4100 : =\nwa Bl\n: Fri I (aly 4\n: Invoice Nunber Details: [IND De\nAccount Hunber: 100200300\nYARVO POOLS PTY LTD its\n: > 4/20 SAMPLE COURT\nEXAMPLE PARK QLD\nSAM CREW\nPowerPass Sale\n> ** TAX INVOICE **¥\nOrder Funber: ET\nJab Nunber: 92 EXAMPLE STREET\n; i 4892210161954 OUTDOOR SURFACE CLEANER RYOBI\n| : 180 SKIN 0SC1800\n: 14 $199.00 $199.00\n9312261107567 FENCE POST STEEL ULTRAPOST\n160CH PREHIUN BLACK 10756\n4.9817.86 5.08 DISC $71.44\n: ; i 5 § SubTotal: $270.44\n: 3 Total $270.44\n: GST INCLUDED IN THE TOTAL 524.50\nPouerPass $270.41\n= CARD NO: 900000-100 |\nRounding A $0.00\n; Change $0.00 i\nTotal PowerPass Savings os\n: $3.76 w :\n: “x Indicates nan taxable iten(s) : f i\n$6103 R14 P154 C222543 §014-94662-8103-2026-03-11 =\nYour whole project from start to finish har\nVisit Whole of House - Bunnings Trade | foe -\nThank you for shopping with Bunnings | a = :\nPlease retain receipt for proof of purchase si Le :\n7 Give us your in-store experience feedback by scanning | : co\nthe OR code below. | -\n[ I. : Soar aa\n[=] y [=] ;\n- i 0. J ad P -\na Fo :\n: [=] . i\n2 v »\nre vo ox 3\n= 4. RRS Sea\n~ hs £ 4 eg\n",
+    "words": []
+  },
+  "real-bunnings/scanner-1/gutenye": {
+    "text": "BUNNINGS\nwrehouse\nMT GRAVATT 2\nBUNNINGS GROUP LIHITED\nABN 26008672 179 10\nPh: (07) 3850 4100\nFri 11/09/2026 07:17:23 AM\nRETURNS/INFO DESK R14\nInvoice Nunber Details: 6103/01494662\nAccount Nunber: 100200300\nYARUO POOLS PTY LID\n4/20 SAMPLE COURT\nEXAMPLE PARK QLD\nSAM CREW\nPowerPass Sale\nOrder Number: **TAX INVOICE **\nJob Nunber: 92 EXAMPLE STREET\n4892210181954 0UTD00R SURFACE CLEANER RYOBI\n18U SKIN OSC1800\n1 @ $199.00 $199.00\n9312261107567 FENCE P0SI STEEL ULTRAP0ST\n180CM PREMIUH BLACK 10756\n4 @ $17.86 5.0% DISC $71.41\n5@ SubTotal: $270.41\nTotal $270.44\nGST INCLUDED IN THE TOTAL $24.50\nPowerPass $270.41\nCARD N0: 900000-100\nRounding $0.00\nChange $0.00\nTotal PowerPass Savings\n$3.76\n\"*\" Indicates non taxable iten(s)\nSB103 R14 P154 C222543 #014-94662-8103-2026-09-11\nYour whole project from start to finish\nVisit Whole of House - Bunnings Trade\nThank you for shopping uith Bunnings\nPlease retain receipt for proof of purchase\nHave Your Say\nGive us your in-store experience feedback by scanning\nthe QR code below.",
+    "words": []
+  },
+  "real-bunnings/scanner-1/ppu-small": {
+    "text": "A ICR\nBUNNINGS \nwarehouse\nA MT GRAVATT\nE\nqie  otqA\nFri 11/09/2026 07:17:23 AM\nRETURNS/INFO DESK R14\nInvoice Nuaber Details: 0103/01494662\nAccount Nunber: 100200300\nYARUO POOLS PTY LTD\n4/20 SAMPLE COURT \nEXAMPLE PARK QLD  4 A\nSAM CREW Y TQUO \n* TAX INVOICE ** PoerPass Sale\nOrder Number:\nJob Nunber: 92 EXAMPLE STREET \n4892210181954 OUTDOOR SURFACE CLEANER RYOBI\n16V SKIN OSC1800\n1 @ $199.00 $199.00\n9312261107567 FENCE POST STEEL ULTRAPOST\n180CM PREMIUM BLACK 10756\n4 @ $17.86 E VOA 5.0% DISC 5  $71.41\n5 0 SubTotal: $270.41\nTota1 $270.44\nGST INCLUDED IN THE TOTAL $24.58\nPouerPass $270.44\nCARD NO: 900000-100\nRaunding M0T2U $0.000 $0.00\nChange\n3 30AM\nTotal PowerPass Savings\n$3.76\n\"*\" Indicates non taxable iten(s)\nS8103R14 P154 C222543 #014-94662-8103-2026-09-11\nYour whole project from start to finish\nVisit Whole of House - Bunnings Trade\nThank you for shopping with Bunnings\nPlease retain receiet for proof of purchase\nHave Your Say \nGive us yaur in-store experience feedback by scanning\nthe QR code below.",
+    "words": []
+  },
+  "real-bunnings/scanner-1/tesseract": {
+    "text": "J avITUR 7\n¢ —f 3d\n{| BUNNINGS\n1 MT GRAVATT\n3 BUNHINGS GROUP LINITED\n4 | ¢. ABN 26 008 672 179 » 10\n: S0  Ph: (07) 36850 4100 A\nLR Ihe 07:17:23\nInvoice Nunber Details: [INF DEX\nAccount Nunber: 100200300 y\nYARVO POOLS PTY LTD 5\n4/20 SAMPLE COURT ORY A\nEXAMPLE PARK QLD — 5\nSAM CREW VRAT IBS\n~~ _PowerPass § a\n: ale\nOrder Humber: AX INVOICE sac = §\nJob Nunber: 92 EXAMPLE STREET =~ + tm \\\n892210181954 OUTDOOR SURFACE CLEANER RYOBI\n16U SKIN 0SC1800\ny 1 $199.00 $199.00\n{ 9312261107567 FENCE POST STEEL ULTRAPOST\n160CH PREMIUM BLACK 10756\n\\ 49 $17.86 5.08 DISC $71.40\n5 § SubTotal: bh $270.44\nTotal «\\ $270.44\nGST THCLUDED IN THE TOTAL ™, $24.50\nPoverPass Nr $270.44\nCARD NO: 900000-100 | yy i\nRounding ri ——— $0.00\nChange Wide) go.00\nFo Total PowerPass Savings i\n| r $3.76 £\n| |\" Indicates non taxable iten(s) | 5 ve\n| $6103 R14 P154 C222543 #014-94662-6103-2026-03-11\nf Your whole project from start to finish\n| Visit Whole of House - Bunnings Trade\n5 i ay A OF\n| Thank you for ghopping with Bunnings\nplease retain receipt for proof of purchase\n~~ Have Your Say\n| @jve us your in-store experience feedback by scanning\n: the OR code below. 4\n| ; a k [] = 4 3\nCs mEkEE\n= an\n= 4\nOf: 22 J\n= [ f 2\nus sh Ee. £0\n",
+    "words": []
+  },
+  "real-bunnings/scanner-2/gutenye": {
+    "text": "BUNNINGS\nWarehouse\nMT GRAVATT\nBUNNINGS GROUP LIHITED\nABN 26008672179\nPh: (07) 3850 4100\nFri 11/09/2026 07:17:23 AM\nRETURNS/INFO DESK R14\nInvoice Nunber Deta1ls: 6103/01494662\nAccount Nunber: 100200300\nYARUO POOLS PIY LID\n4/20 SAMPLE COURT\nEXAMPLE PARK QLD\nSAM CREW\nPowerPass Sale\nOrder Nunber: ** TAX INVOICE **\nJob Nunber:92 EXAMPLE STREET\n4892210181954 OUTD00R SURFACE CLEANER RYOBI\n18U SKIN OSC1800\n1@ $199.00 $199.00\n9312261107567 FENCE POST STEEL ULTRAPOST\n180CH PREHIUN BLACK 10756\n4@$17.86 5.08DISC $71.41\n50 SubTotal: $270.41\nTotal $270.44\nGST INCLUDED IN THE TOTAL $24.50\nPoverPass $270.41\nCARD N0: 900000-100\nRounding $0.00\nChange $0.00\nTotal PowerPass Savings\n$3.76\n\"*\" Indicates non taxable iten(s)\nS8103 R14 P154 C222543 F014-94662-8103-2026-09-11\nYour whole project from start to finish\nVisit Whole of House - Bunnings Trade\nThank you for shopping uith Bunnings\nPlease retain receipt for proof of purchase\nHave Your Say\nGive us your in-store experience feedback by scanning\nthe QR code belou.",
+    "words": []
+  },
+  "real-bunnings/scanner-2/ppu-small": {
+    "text": "BUNNINGS\nwarehouse\nMT GRAVATT\nBUNN 1GS GROUP LII1ED 20 67 10 0 YO\nFri 11/09/2026 07:17:23 AM\nRETURNS/INFO DESK R14\nInvoice Number Details: 8103/01494662\nAccount Nunber: 100200300\nYARUO POOLS PTY LTD\nEXAMPLE PARK QLD 4/20 SAMPLE COURT  20   \nSAM CREW Y T U\nOrder Number:\nJob Nunber: 92 EXAMPLE STREET \n\n4892210181954 DUTD0OR SURFACE CLEANER RYOBI\n18U SKIN OSC1800\n1 @ $199.00 $199.00\n9312261107567 FENCE POST STEEL ULTRAPOST\n180CH PREMIUM BLACK 10756\n4 @ S17.86 3D H V OA 5.08 DISC s71.41\n5 0 SubTotal: s270.44\nTota1 $270.44\nGST INCLUDED IN THE TOTAL $24.58\nPouerPass $270.44\nCARD NO: 900000-100\nRounding MOT2U $0.0000 $0.00\nChange MAAE\nTotal PowerPass Savings\n$3.76\n\"*\" Indicates non taxable iten(s)\nS8103 R14 P154 C222543 #014-94662-8103-2026-09-11\nYour whole project from start to finish\nVisit Whole of House - Bunnings Trade\nThank you for shopping with Bunnings\nPlease retain receiet for proof of purchase\nHave Your Say\nGive us your in-store experience feedback by scanning\nthe QR code below.",
+    "words": []
+  },
+  "real-bunnings/scanner-2/tesseract": {
+    "text": "dFvun |\nFI ZURNNINGS\nEl AFCINE IM 1S E\n| J\nf MT GRAVATT |\n© BUNH NGS GROUP LIMITED\n| = ABN 26 008 672 175\n[3 i Ph: (07) 3850 4100\n2 Fri 11/09/2026 fly\nInvoice Number Details: (1860 De\nAccount Nupber: 100200300\nYARVD pogLs pry LTD 5,\n4/20 SAMPLE COURT § © Eh0V A\nEXAMPLE PARK QLD ad :\nSAM CREW we 3 FEET CN\ni a wx WSrPass Sal Ca\nOrder Hunber: AX INVOICE * = 3\nJob Nunber: 92 EXAMPLE STREET\n4892210161954 OUTDOOR SURFACE CLEANER RYOBI\n168 SKIN 0sC1800\n1d $199.00 $199.00\nJ 9312261107567 FENCE POST STEEL ULTRAPOST\nF 180CH PREHIUN BLACK 10756 /\n4.4 517.86 3 5.08 DISC 871.44\n5 Sublotan: & $210.41\nTotal oN 70.44 |\nGST INCLUDED IN THE TOTAL ~~ g270 $24.50 |\nPoverPass Fes $270.44\nCARD NO: 900000-100 i 3 2 |\nRounding iY ~ reer $0.00\nChange 0121) $0.00\nTotal PowerPass Savings ©\nI : $3.76 I Fae\nE 14\n| © \"«\"Indicates non texable item(s) f°\n$8103 R14 P154 £222543 #014-94662-8103-2026 09-11 :\n§ Sli PEe— IN A BE a E\nYour whole project from start to finish\nVisit Whole of House - Bunnings Trade\n= Gee a Bok\nThank you for shopping with Bunnings | 3\nPlease retain raceiet for proof of purchase\nHave Your Say !\nGive us your in-store experience feedback by scanning\nthe QR code belou. oF\nEEE [\n{ - u E |\n[=] aryl i |\n- rad fT | |\n1 FE\n-e =\n- . FE\ni\n[| :\nRs mia ire Se\n. ¥\n",
+    "words": []
+  },
+  "real-bunnings/scanner-3/gutenye": {
+    "text": "JIVUA\nZUNNINGS\nwarehuse\nMT GRAVATT\nBUNNINGS GROUP LIHITED\nABN 26008672 179\nPh: (07) 3850 4100\nFri 11/09/2026 07:17:23 AM\nRETURNS/INFO DESK R14\nInvoice Nunber Details: B103/01494662\nAccount Nunber: 100200300\nYARUO POOLS PIY LTD\n4/20 SAMPLE COURT\nEXAMPLE PARK QLD\nSAM CREW\nPowerPassSaTe\n** TAX INVOICE **\nOrder Nunber:\nJob Nunber:92 EXAMPLE STREET\n4892210181954 OUTD00R SURFACE CLEANER RYOBI\n18U SKIN OSC1800\n1 @ s199.00 $199.00\n9312261107567 FENCE P0SI STEEL ULTRAP0ST\n180CM PREMIUN BLACK 10756\n4 @ $17.86 5,08 DISC $71.44\n5@ SubTotal: $270.41\nTotal $270.44\nGST INCLUDED IN THE TOTAL $24.50\nPouerPass $270.41\nCARD NO:900000-100\nRounding $0.00 ROT2U5 $0.00\nchange\nTotal PowerPass Savings\n$3.76\n\"*\" Indicates non taxable iten(s)\nSB103 R14 P154C222543 #014-94662-8103-2026-09-11\nYour whole project from start to finish\nVisit Whole of House - Bunnings Trade\nThank you for shopping with Bunnings\nPlease retain receipt for proof of purchase\nHave Your Say\nGive us your in-store experience feedback by scanning\nthe QR code belou.",
+    "words": []
+  },
+  "real-bunnings/scanner-3/ppu-small": {
+    "text": "AUIVIA\nBUNNINGS\nwarehouse\nMT GRAVATT 2\nAN 25 008 672 179 ob to\nPh: (07) 3050 4100\n2tqic qqA 10\nFri 11/09/2026 07:17:23 AM\nRETURNS/INFO DESK R14\nInvoice Nunber Details: 6103/01494662\nAccount Nunber: 100200300\nYARVO POOLS PTY LTD\n4/20 SAMPLE COURT \nEXAMPLE PARK QLD\nSAM CREW Y T UO2 3\nPowerPass Sale  \n** TAX INVOICE **\nOrder Nunber:\nJab Nunber: 92 EXAMPLE STREET \n4892210181954 OUTDOOR SURFACE CLEANER RYOBI\n18U SKIN OSC1800\n1 @ $199.00 s199.00\n9312261107567 FENCE POST STEEL ULTRAPOST\n180CM PREMIUM BLACK 10756\n4 @ $17.86 6 3 V 5.08 DISC $71.4\n5 @ SubTotal: s270.44\nTota1 $270.44\nGST INCLUDED IN THE TOTAL $24.58\nPouerPass $270.44\nCARD NO: 900000-100\nRounding MOTUO $0.00\nChange $0.00\n3 I0AM\nTotal PowerPass Savings\n$3.76\n\"*\" Indicates non taxable iten(s)\nS8103 R14 P154 C222543 #014-94662-8103-2026-09-11\nYour whole project from start to finish\nVisit Whole of House - Bunnings Trade\nThank you for shopping with Bunnings\nPlease retain receipt for proof of purchase\nHave   YourSay\nGive us your in-store experience feedback by scanning\nthe QR code belou.\n一",
+    "words": []
+  },
+  "real-bunnings/scanner-3/tesseract": {
+    "text": "J\nZ2UN I In cS\nMT GRAVATT\nBUNN TINGS GRUP LIHITED 4\nABN 26 008 672 119\nPh: (07) 3650 4100\nFri [A Hig\nInvoice Hunber Details: [I4FD DE\nAccount Nunber: 100200300\nYARD poor pry LTD\n4/20 SAMPLE COURT\nEXAMPLE PARK QLD\nSAM CREW\nPowerPass Sale k\n*%* TAX INVOICE **\nOrder Hunber:\nJob Nunber: 92 EXAMPLE STREET\n1692210161954 OUTDOOR SURFACE CLEANER RYOBI ¢\n16U SKIN 0SC1800\n1@ $199.00 $199.00\n9312261107567 FENCE POST STEEL ULTRAPOST\n160CH PREMIUM BLACK 10756\n4817.86 5,08 DISC 871.41\n5 ( SubTotal: $270.44\nTotal 270.44\nGST THCLUDED IN THE TOTAL ¥ $24.50 |\nPouerPass $270.44\nCARD NO: 900000-100\nRounding ) $0.00 |\nChange ¢€5J $0.00 |\nTotal PowerPass Savings\n$3.76\n“Indicates non taxable iten(s)\n$8103 R14 P154 222543 #014-94662-8103-2026-03-11\nYour whole project from start to finish\n\" Visit Whole of House - Bunnings Trade\nFee\n{ Thank you for hopping with Bunnings\nPlease retain receipt for proof of purchase |\n| five us your in-store experience feedback by scanning |\nthe OR code belou.\nL . |\ni ¢ £ L\n[mm] © |\nge 1 irr > 3\noad |\nR=, |\n|\nLl ou {\nOF 5; |\na ded Jed iy ae\n",
+    "words": []
+  }
+}

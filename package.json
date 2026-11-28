@@ -1,0 +1,14 @@
+{
+  "name": "yarvo-receipt-scanner",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Photograph a receipt on site and file it in the Yarvo receipts repo with the tax invoice fields read off it.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node verify.mjs && node test.mjs && node test-parse.mjs && node test-combine.mjs && node test-enhance.mjs && node test-scan.mjs && node test-file.mjs && node compare-tokens.mjs && node check-assets.mjs",
+    "dev": "node dev-mirror.mjs serve.mjs"
+  }
+}

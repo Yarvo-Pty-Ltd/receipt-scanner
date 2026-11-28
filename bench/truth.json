@@ -1,0 +1,106 @@
+{
+  "plain-docket": {
+    "supplier": "BUNNINGS WAREHOUSE",
+    "abn": "26008672179",
+    "date": "2026-08-19",
+    "total": 184.2,
+    "gst": 16.75,
+    "reference": "4471-0088-2210"
+  },
+  "faded-thermal": {
+    "supplier": "BUNNINGS WAREHOUSE",
+    "abn": "26008672179",
+    "date": "2026-08-19",
+    "total": 184.2,
+    "gst": 16.75,
+    "reference": "4471-0088-2210"
+  },
+  "condensed-font": {
+    "supplier": "MITRE 10 SLACKS CREEK",
+    "abn": "17000032128",
+    "date": "2026-09-01",
+    "total": 412.75,
+    "gst": 37.52,
+    "reference": "INV-88204"
+  },
+  "skewed-shot": {
+    "supplier": "AMPOL FOODARY",
+    "abn": "17000032128",
+    "date": "2026-09-03",
+    "total": 96.4,
+    "gst": 8.24,
+    "reference": "R-99812"
+  },
+  "dot-matrix": {
+    "supplier": "COATES HIRE UNDERWOOD",
+    "abn": "63555777650",
+    "date": "2026-08-24",
+    "total": 561,
+    "gst": 51,
+    "reference": "H-4471902"
+  },
+  "long-docket": {
+    "supplier": "REECE PLUMBING LOGAN",
+    "abn": "41222333480",
+    "date": "2026-08-27",
+    "total": 1284.35,
+    "gst": 116.76,
+    "reference": "D-220841"
+  },
+  "trade-invoice": {
+    "supplier": "REECE PTY LTD",
+    "abn": "84004097090",
+    "date": "2026-08-27",
+    "total": 1412.79,
+    "gst": 128.44,
+    "reference": "INV-220841"
+  },
+  "shadow-cast": {
+    "supplier": "BUNNINGS WAREHOUSE",
+    "abn": "26008672179",
+    "date": "2026-08-19",
+    "total": 184.2,
+    "gst": 16.75,
+    "reference": "4471-0088-2210"
+  },
+  "glare-blowout": {
+    "supplier": "MITRE 10 SLACKS CREEK",
+    "abn": "17000032128",
+    "date": "2026-09-01",
+    "total": 412.75,
+    "gst": 37.52,
+    "reference": "INV-88204"
+  },
+  "severe-fade": {
+    "supplier": "COATES HIRE UNDERWOOD",
+    "abn": "63555777650",
+    "date": "2026-08-24",
+    "total": 561,
+    "gst": 51,
+    "reference": "H-4471902"
+  },
+  "low-light": {
+    "supplier": "AMPOL FOODARY",
+    "abn": "17000032128",
+    "date": "2026-09-03",
+    "total": 96.4,
+    "gst": 8.24,
+    "reference": "R-99812"
+  },
+  "soft-focus": {
+    "supplier": "REECE PLUMBING LOGAN",
+    "abn": "41222333480",
+    "date": "2026-08-27",
+    "total": 1284.35,
+    "gst": 116.76,
+    "reference": "D-220841"
+  },
+  "crumpled": {
+    "supplier": "BUNNINGS WAREHOUSE",
+    "abn": "26008672179",
+    "date": "2026-08-19",
+    "total": 184.2,
+    "gst": 16.75,
+    "reference": "4471-0088-2210"
+  }
+}
