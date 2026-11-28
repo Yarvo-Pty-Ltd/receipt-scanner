@@ -9,6 +9,8 @@
 //                                                     find its corners, read the crop
 //   node dev-mirror.mjs bench.mjs --scan --against-flat   and against the same photographs
 //                                                     read whole, which is what the crop is worth
+//   node dev-mirror.mjs bench.mjs --scan --turned     each crop turned on its side both ways, then put
+//                                                     upright by the page's own rule, against upright
 //
 // Needs tesseract.js, which lives in the mirror. The images are committed, so the same
 // run gives the same answer on any machine.
@@ -17,7 +19,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseReceipt, parseQuality, QUALITY_ENOUGH } from './public/parse.js';
-import { enhance, looksReadable, TREATMENTS } from './public/enhance.js';
+import { enhance, looksReadable, TREATMENTS, textRuns, UPRIGHT_CONFIDENCE } from './public/enhance.js';
 import { detectQuad, warp } from './public/scan.js';
 import { photograph, POSES } from './bench/photograph.mjs';
 
@@ -41,6 +43,7 @@ function correct(field, got, want) {
    touch-up is worth: --against-flat reads the same photographs whole. */
 const useScan = process.argv.includes('--scan');
 const againstFlat = process.argv.includes('--against-flat');
+const turnedRun = process.argv.includes('--turned');
 const useEnhance = process.argv.includes('--enhance') || useScan;
 
 /* The most pixels the page hands the reader, from public/app.js. */
@@ -108,6 +111,7 @@ async function readBest(input) {
    lying on a bench, or the corners of that photograph found and the paper cut out square. */
 function inputFor(id, mode) {
   const file = path.join(BENCH, `${id}.png`);
+  if (mode.startsWith('turned')) mode = 'scan';
   if (mode === 'file') {
     return useEnhance ? { image: decode(file), encoded: readFileSync(file) }
                       : { image: null, encoded: file };
@@ -122,6 +126,35 @@ function inputFor(id, mode) {
   return { image: cut, encoded: encode(cut), note: `cut to ${cut.width}x${cut.height}` };
 }
 
+/* A quarter turn clockwise, which is what the page does to a page whose print runs down it. */
+function quarter(image) {
+  const { width: w, height: h, data } = image;
+  const out = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const s = (y * w + x) * 4, d = (x * h + (h - 1 - y)) * 4;
+      out[d] = data[s]; out[d + 1] = data[s + 1]; out[d + 2] = data[s + 2]; out[d + 3] = data[s + 3];
+    }
+  }
+  return { data: out, width: h, height: w };
+}
+
+/* The page's rule for a page on its side (app.js prepare() and read()): print running down it takes a
+   quarter turn clockwise, and when the reader is unsure of the result a half turn is read too and the
+   surer of the two kept. */
+async function upright(image) {
+  let im = image;
+  const touched = enhance(im, TREATMENTS[0]);
+  if (textRuns({ data: touched.data, width: im.width, height: im.height }) === 'down') im = quarter(im);
+  const sure = async (x) => (await worker.recognize(encode({ ...x, data: enhance(x, TREATMENTS[0]).data }))).data.confidence;
+  const first = await sure(im);
+  if (first >= UPRIGHT_CONFIDENCE) return { image: im, note: `conf ${Math.round(first)}` };
+  const half = quarter(quarter(im));
+  const second = await sure(half);
+  return second > first ? { image: half, note: `half turn ${Math.round(first)} to ${Math.round(second)}` }
+                        : { image: im, note: `conf ${Math.round(first)}` };
+}
+
 async function scoreAll(mode) {
   const results = {};
   let totalFields = 0, totalCorrect = 0;
@@ -132,7 +165,12 @@ async function scoreAll(mode) {
       continue;
     }
     const started = Date.now();
-    const input = inputFor(id, mode);
+    let input = inputFor(id, mode);
+    if (mode.startsWith('turned')) {
+      const side = mode === 'turned-left' ? quarter(quarter(quarter(input.image))) : quarter(input.image);
+      const put = await upright(side);
+      input = { image: put.image, encoded: encode(put.image), note: `${mode}, ${put.note}` };
+    }
     const { got, note } = await readBest(input);
 
     const scored = {};
@@ -150,6 +188,7 @@ const worker = await createWorker('eng');
 // The comparison runs first so the table printed below is the scanned one.
 const flat = useScan && againstFlat ? await scoreAll('photo') : null;
 const { results, totalFields, totalCorrect } = await scoreAll(useScan ? 'scan' : 'file');
+const turned = turnedRun ? [await scoreAll('turned-right'), await scoreAll('turned-left')] : null;
 await worker.terminate();
 
 /* ---------------------------------------------------------------- the table */
@@ -203,6 +242,18 @@ if (process.argv.includes('--write-baseline')) {
   const verdict = totalCorrect > base.correct ? 'IMPROVED'
                 : totalCorrect === base.correct ? 'UNCHANGED' : 'WORSE';
   console.log(`${verdict} ${base.correct} to ${totalCorrect} of ${totalFields} fields`);
+} else if (turned) {
+  const hits = (r) => FIELDS.filter((f) => r.scored[f]).length;
+  for (const [i, way] of ['right', 'left'].entries()) {
+    console.log(`\nturned ${way}:`);
+    for (const [id, r] of Object.entries(turned[i].results)) console.log(`  ${id.padEnd(17)}${hits(r)}/6 (upright ${hits(results[id])}/6)  ${r.note}`);
+  }
+  const worse = turned.flatMap((t, i) => Object.entries(t.results).filter(([id, r]) => hits(r) < hits(results[id]))
+    .map(([id]) => `${id} ${i ? 'left' : 'right'}`));
+  console.log(summary);
+  console.log(`turned ${Object.keys(results).length} receipts each way: ${turned[0].totalCorrect} and ${turned[1].totalCorrect} of ${totalFields} fields, upright ${totalCorrect}`);
+  console.log(`regressions: ${worse.length ? worse.join(', ') : 'none'}`);
+  console.log(worse.length ? 'TURNED WORSE' : 'TURNED SAME');
 } else if (flat) {
   /* What the corner finder and the crop are worth, measured against the same photographs
      read whole. Both passes carry the ink touch-up, so this isolates the crop. */

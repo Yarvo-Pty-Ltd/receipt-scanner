@@ -4,7 +4,7 @@
 //
 //   node test-enhance.mjs
 import assert from 'node:assert/strict';
-import { enhance, inkFraction, looksReadable, INK_MAX, TREATMENTS } from './public/enhance.js';
+import { enhance, inkFraction, looksReadable, INK_MAX, TREATMENTS, textRuns } from './public/enhance.js';
 
 let n = 0, bad = 0;
 const ok = (what, cond, detail = '') => {
@@ -185,6 +185,21 @@ ok('and a flat image is returned unchanged rather than empty',
   ok('calling it with no options uses the gentle default',
      enhance(twoRegions).data.length === enhance(twoRegions, TREATMENTS[0]).data.length
      && Buffer.from(enhance(twoRegions).data).equals(Buffer.from(enhance(twoRegions, TREATMENTS[0]).data)));
+}
+
+/* ================================================================ textRuns
+   A built page of print: lines of word-sized blocks with paper between the lines. The bench has the real
+   pages (bench.mjs --scan --turned); this pins the rule down on input that isolates it. */
+{
+  const word = (x) => (Math.floor(x / 9) * 7919) % 5 !== 0 && x % 9 < 7;          // runs of letters, gaps between words
+  const across = (x, y) => (y % 40 >= 12 && y % 40 < 26 && x > 30 && x < 330 && word(x) ? 30 : 238);
+  const page = image(360, 500, across);
+  ok('textRuns: lines of print running across read as across', textRuns(page) === 'across', textRuns(page));
+  ok('textRuns: the same page on its side reads as down', textRuns(image(500, 360, (x, y) => across(y, x))) === 'down');
+  ok('textRuns: a blank sheet says nothing', textRuns(image(360, 500, () => 238)) === null);
+  const t = (12 * Math.PI) / 180;
+  const tilted = image(360, 500, (x, y) => across(x * Math.cos(t) + y * Math.sin(t) - 60, -x * Math.sin(t) + y * Math.cos(t) + 60));
+  ok('textRuns: a page tilted 12 degrees, where no row is clear, is left alone', textRuns(tilted) === null, textRuns(tilted));
 }
 
 console.log(bad ? `\nenhance FAILED: ${bad} of ${n}` : `\nenhance ok: ${n} of ${n}`);

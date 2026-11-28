@@ -226,3 +226,57 @@ export const TREATMENTS = [
   { name: 'touched up', targetContrast: TARGET_CONTRAST },
   { name: 'touched up hard', targetContrast: 46 },
 ];
+
+/* Which way the print runs: 'across' for a page the right way up or upside down, 'down' for one on its
+   side, null when the page does not say. A landscape A4 invoice shot with the phone turned, or turned on
+   the desk to fill an upright frame, reaches the reader on its side, and Tesseract reads nothing off that.
+
+   Lines of print leave empty rows of paper between them and almost no empty columns, so whichever of the
+   two has more empty runs is the gap between lines. Measured on the 15 bench receipts photographed and
+   cut out, then touched up: empty rows less empty columns came to +0.29 to +0.73 upright and -0.29 to -0.74
+   on the side. On two of them read flat, turned in CSS by 9 and 12 degrees, it came to 0.02, because a
+   tilted line of print leaves no row empty: under TURN_MARGIN the answer is null and the page is left as it
+   was. Which of the two sides is the top the pixels do not say; the reader's confidence does (app.js). */
+const TURN_MARGIN = 0.15;
+const TURN_WORK = 600;
+
+/* The reader's mean confidence below which a page may be the wrong way up, and the other way is read too.
+   On the 15 bench pages cut out of a photograph and touched up, upright read 74 to 94 and every wrong
+   quarter turn 28 to 50. */
+export const UPRIGHT_CONFIDENCE = 60;
+
+export function textRuns(image) {
+  const { data, width, height } = image;
+  if (!data?.length || !width || !height) return null;
+  const scale = Math.min(1, TURN_WORK / Math.max(width, height));
+  const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
+  const gray = new Uint8Array(w * h);
+  const hist = new Uint32Array(256);
+  for (let y = 0; y < h; y++) {
+    const sy = Math.min(height - 1, Math.floor(y / scale));
+    for (let x = 0; x < w; x++) {
+      const i = (sy * width + Math.min(width - 1, Math.floor(x / scale))) * 4;
+      const v = luma(data[i], data[i + 1], data[i + 2]) | 0;
+      gray[y * w + x] = v;
+      hist[v]++;
+    }
+  }
+  const level = (share) => { let n = 0; for (let v = 0; v < 256; v++) { n += hist[v]; if (n >= share * w * h) return v; } return 255; };
+  const paper = level(0.9), dark = level(0.02);
+  if (paper - dark < FLAT_REGION_RANGE * 3) return null;   // nothing printed to go on
+  const cut = (paper + dark) / 2;
+
+  // A twentieth in from each side, so the paper's own edge and what lies around it are not counted.
+  const x0 = Math.round(w * 0.05), x1 = Math.round(w * 0.95), y0 = Math.round(h * 0.05), y1 = Math.round(h * 0.95);
+  const rows = new Uint32Array(h), cols = new Uint32Array(w);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (gray[y * w + x] < cut) { rows[y]++; cols[x]++; }
+  const empty = (counts, a, b) => {
+    let most = 0;
+    for (let i = a; i < b; i++) most = Math.max(most, counts[i]);
+    let n = 0;
+    for (let i = a; i < b; i++) if (counts[i] <= most * 0.03) n++;
+    return n / Math.max(1, b - a);
+  };
+  const lean = empty(rows, y0, y1) - empty(cols, x0, x1);
+  return lean > TURN_MARGIN ? 'across' : lean < -TURN_MARGIN ? 'down' : null;
+}
