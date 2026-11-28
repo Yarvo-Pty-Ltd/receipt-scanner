@@ -1,8 +1,8 @@
 {
-  "recorded": "2026-09-03",
-  "receipts": 13,
-  "correct": 70,
-  "total": 78,
+  "recorded": "2026-11-28",
+  "receipts": 15,
+  "correct": 82,
+  "total": 90,
   "perReceipt": {
     "plain-docket": 6,
     "faded-thermal": 6,
@@ -16,7 +16,8 @@
     "severe-fade": 6,
     "low-light": 5,
     "soft-focus": 6,
-    "crumpled": 6
-  },
-  "means": "what the reader scores WITHOUT the ink touch-up. It is the reference the touch-up has to beat, and the regression guard for parser work."
+    "crumpled": 6,
+    "a4-portrait": 6,
+    "a4-landscape": 6
+  }
 }
