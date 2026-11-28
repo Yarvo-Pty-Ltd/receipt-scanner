@@ -633,10 +633,12 @@ function findPlainItems(lines) {
     const line = lines[i];
     if (ITEM_END.test(line)) { units = Number(UNITS.exec(line)?.[1] ?? NaN) || null; break; }
     const q = QTY.exec(line);
+    /* Only onto a line it multiplies out to. The phone's third Coles scan lost the Powerade Berry line, and
+       its "2 @ $2.30 EACH" landed on the water above: 2 x 2.30 = 5.60 on screen. */
     if (q && items.length && /EACH|@/i.test(line)) {
       const last = items[items.length - 1];
-      last.qty = Number(q[1]);
-      last.unit = num(q[2]);
+      const qty = Number(q[1]), unit = num(q[2]);
+      if (Math.round(qty * unit * 100) === Math.round(last.line * 100)) { last.qty = qty; last.unit = unit; }
       continue;
     }
     /* "2 @ $2 30 EACH", the price with its point lost, as the phone's second Coles scan seems to have read it:

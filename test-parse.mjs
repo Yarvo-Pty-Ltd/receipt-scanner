@@ -476,6 +476,11 @@ const read = (name) => parseReceipt(fixtures[name].text, fixtures[name].words);
   ok('phone scan 3: GST under 1/11 with nothing to prove it gives one reason, not two that disagree',
      unmarked !== gsi && e.check.includes('gst') && e.why.gst === e.why.total && /GST free/.test(e.why.gst) && !/do not agree/.test(e.why.gst),
      `${e.check} | ${e.why.gst}`);
+  // The same scan lost the bag and Powerade Berry lines, and Berry's "2 @ $2.30 EACH" landed on the water.
+  const lostLines = gsi.replace(/^.*RECYCLE PAPER.*\n/m, '').replace(/^.*POWLRADE BERRY.*\n/m, '');
+  const water = parseReceipt(lostLines, []).items.find((i) => /WATER/.test(i.description));
+  ok('phone scan 3: a quantity line that does not multiply out to the line above is not put on it',
+     lostLines !== gsi && water?.qty === 1 && water?.line === 5.6, JSON.stringify(water));
 }
 
 /* ================================================================ the card that paid */
