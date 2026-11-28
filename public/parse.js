@@ -169,11 +169,12 @@ function findDate(lines) {
 }
 
 /* Whether another line of the docket carries the same date as the one taken. Day first, any separator,
-   two or four digit year. */
+   two or four digit year. The digit before the day is refused by consuming it, not by a lookbehind: see
+   MONEY above for what a lookbehind does to an older iPhone. */
 function datedTwice(lines, date) {
   let seen = 0;
   for (const line of lines) {
-    for (const [, d, m, y] of line.matchAll(/(?<!\d)(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4}|\d{2})(?!\d)/g)) {
+    for (const [, d, m, y] of line.matchAll(/(?:^|\D)(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4}|\d{2})(?!\d)/g)) {
       if (toIso(Number(d), Number(m), Number(y)) === date.iso) { seen++; break; }
     }
     if (seen >= 2) return true;
@@ -344,11 +345,14 @@ function findSupplier(lines) {
    usually still printed somewhere it reads: "Coles Supermarkets Australia Pty Ltd" under the logo,
    "Coles QLD AU" on the card line. A line carrying money or a long number is an item line, where
    "SHELL HELIX OIL" on a Bunnings docket is a product and not the supplier, so those are passed over.
-   The whole name has to be there, five letters or more, starting a word. */
+   The whole name has to be there, five letters or more, starting a word (a consumed non-letter rather
+   than a lookbehind, for Safari before 16.4). Only asked when no ABN was read at all: a proved ABN that
+   is not a known one belongs to some other business, and "Coles Express" on a Viva Energy docket would
+   otherwise be filed as Coles. */
 function namedSupplier(lines, known) {
   const names = [...new Set(known.map((k) => k.supplier))]
     .filter((name) => letters(name).length >= 5)
-    .map((name) => ({ name, re: new RegExp(`(?<![A-Za-z])${[...letters(name)].join('[^A-Za-z\\n]{0,2}')}(?![a-z])`, 'i') }));
+    .map((name) => ({ name, re: new RegExp(`(?:^|[^A-Za-z])${[...letters(name)].join('[^A-Za-z\\n]{0,2}')}(?![a-z])`, 'i') }));
   for (const line of lines) {
     if (/\d+\.\d{2}\b|\d\s\d{2}\s*$|\d{6,}/.test(line)) continue;
     const hit = names.find((n) => n.re.test(line));
@@ -658,7 +662,7 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
   const docket = labelled ? '' : findDocketNumber(lines, storeLine?.number, REGISTER.exec(lines.slice(0, 12).join('\n'))?.[1]);
   const reference = labelled || docket;
   const known = suppliers.find((k) => k.abn === abn)?.supplier;
-  const named = known ? '' : namedSupplier(lines, suppliers);
+  const named = abn ? '' : namedSupplier(lines, suppliers);
   const supplier = known ?? (named || findSupplier(lines));
   const read = storeLine?.name ?? findStore(lines, SUPPLIERS[abn], supplier);
   const store = recallStore(read, supplier, filed) || read;

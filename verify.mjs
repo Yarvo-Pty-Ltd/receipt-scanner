@@ -190,6 +190,14 @@ const checks = {
     return problems.length ? `BENCH-FAIL ${problems.join('; ')}` : `BENCH-OK ${ids.length} receipts`;
   },
 
+  lookbehind() {
+    // Safari before 16.4 cannot parse a lookbehind, and a SyntaxError in one module takes the whole page down
+    // on that phone instead of one feature. parse.js says so; this is what holds every page script to it.
+    const files = readdirSync(path.join(here, 'public')).filter((f) => f.endsWith('.js')).map((f) => path.join('public', f));
+    const hits = files.filter((f) => /\(\?<[!=]/.test(read(f).replace(/^\s*(\/\/|\*).*$/gm, '')));
+    return hits.length ? `LOOKBEHIND-FAIL ${hits.join(' ')}` : `NO-LOOKBEHIND ${files.length} files`;
+  },
+
   readme() {
     const doc = read('README.md');
     const missing = README.filter((s) => !doc.includes(s));

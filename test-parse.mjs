@@ -431,6 +431,11 @@ const read = (name) => parseReceipt(fixtures[name].text, fixtures[name].words);
   const shell = parseReceipt('SOMEWHERE HARDWARE\n01/09/2026\nSHELL HELIX OIL 5L 54.00\nTOTAL 110.00\nGST 10.00',
     [], { filed: [{ supplier: 'Shell', abn: '45004189708' }] });
   ok('a known supplier named on an item line is a product, not the supplier', shell.supplier === 'SOMEWHERE HARDWARE', shell.supplier);
+  // A Coles Express site is Viva Energy's, under Viva's ABN. 51 824 753 556 stands in for it: a valid ABN that
+  // is not a known supplier's. The name "Coles" in the text must not outrank the ABN that was proved.
+  const express = parseReceipt('Coles Express\nABN 51 824 753 556\n01/09/2026\nTOTAL 50.00\nGST 4.55', []);
+  ok('a proved ABN of another business keeps the name off its own docket', express.supplier === 'Coles Express' && express.abn === '51824753556',
+     `${express.supplier} ${express.abn}`);
   const blurred = parseReceipt('SOMEWHERE HARDWARE\n01/09/2026\nTOTAL 110.00\nGST 10.00',
     [{ text: 'SOMEWHERE', confidence: 40 }, { text: '10.00', confidence: 50 }, { text: '110.00', confidence: 96 }]);
   ok('a field that scanned badly is named in the note',
