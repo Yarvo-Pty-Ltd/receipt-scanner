@@ -197,7 +197,10 @@ function toIso(day, month, year) {
      "suBTOTAL 184.20"  the subtotal, and OCR mangles the case
      "TOTAL GST 8.24"   a GST line that happens to say TOTAL
      "CASH 100.00"      what was handed over, not what was charged */
-const NOT_A_TOTAL = /SUB\s*-?\s*TOTA[L1I]|GST|TAX|CHANGE|TENDER|CASH|ROUNDING|SAVINGS|POINTS/i;
+/* GST read with its T as an I, a 1 or an l: the phone's second scan of the Yarrabilba Coles docket returned
+   "GSI INCLUDED IN TOTAL $1.95", which said TOTAL and not GST, so 1.95 went up as the total and the GST as
+   0.00. "INCLUDED IN TOTAL" is the tax line however its first word reads. */
+const NOT_A_TOTAL = /SUB\s*-?\s*TOTA[L1I]|\bGS[TI1l]\b|GST|TAX|INCLU[DO]ED\s+IN|CHANGE|TENDER|CASH|ROUNDING|SAVINGS|POINTS/i;
 // The L can come back as a 1 or an I: ppu-paddle-ocr read a Bunnings docket's "Total $270.44"
 // as "Tota1 $270.44" and found no total at all. The T and O go too: Tesseract read a Hungry
 // Jack's card slip's "TOTAL $ 47.85" as "10TAL" on one photo and "TaTAL" on another, and a Coles
@@ -223,7 +226,7 @@ function findTotal(lines) {
 
 /* ---------------------------------------------------------------- GST
    "TAX INVOICE R-99812" carries digits and must not be read as a tax amount. */
-const GST_LABEL = /\bGST\b|\bTAX\b/i;
+const GST_LABEL = /\bGS[TI1l]\b|\bTAX\b/i;
 /* "Subtotal (ex GST) 1284.35" says GST and carries money, and is not the tax line — on
    the A4 trade invoice it was being read as the GST amount. "TAX INVOICE R-99812" carries
    digits and is not one either. */
@@ -568,7 +571,8 @@ export function settleItems(items, total) {
 
    The store line is a number, a dash and the name. The number under the barcode is printed large and
    comes through whole: the date as DDMMYY, the store number, the register and the receipt number. */
-const STORE_LINE = /:\s*(\d{3,5})\s*-\s*(?:CS\s+)?([A-Za-z][A-Za-z .'-]{2,40})$/;
+// The dash reads as ~ or = as often as a dash, and the line can end in a stray mark off the paper's edge.
+const STORE_LINE = /(?:^|[:\s])(\d{3,5})\s*[-~=–—]\s*(?:C[S5]\s+)?([A-Za-z][A-Za-z .'-]{2,40}?)[\s|!.,;:]*$/;
 const REGISTER = /\bReg(?:ister)?\b\s*:?\s*(\d{1,4})\b/i;
 
 function findStoreLine(lines) {
@@ -604,6 +608,21 @@ function findDocketNumber(lines, storeNo, register) {
 const COLUMN_HEADING = /^\W*Descr?iption\b/i;
 const ENDING_AMOUNT = /(?:^|\s)\$?(\d{1,5})(?:[.,]|\s)(\d{2})\s*$/;
 const UNITS = /\bfor\s+(\d{1,3})\s+items?\b/i;
+const LOOSE_QTY = /^\W*(\d{1,3})\s*[@a&]\s*\$?\s*(\d{1,4})[.,\s](\d{2})\b/i;
+
+/* The total, when no line labelled total gave one or the one it gave disagrees with the docket: the item
+   lines added up, but only when that sum is printed on the docket's payment line too, so two parts of the
+   docket agree on it. The phone's second scan of the Yarrabilba Coles docket lost "Total for 7 items:
+   $27.10" and took 1.95 off the GST line; its five lines come to 27.10, and "EFT $27.10" says the same. */
+const PAID = /\b(?:EFT|EFTPOS|PURCHASE|VISA|MASTER\s*CARD|DEBIT|CREDIT|CARD|PAID|AMEX|PO[WVU]ER\s*PASS|AUD)\b/i;
+
+function totalFromItems(lines, items, current) {
+  if (items.length < 2 || items.some((i) => !(i.line >= 0))) return null;
+  const sum = Math.round(items.reduce((s, i) => s + i.line, 0) * 100) / 100;
+  if (!(sum > 0) || (current !== null && Math.abs(current - sum) < 0.005)) return null;
+  const paid = lines.some((l) => PAID.test(l) && [...l.matchAll(MONEY)].some((m) => Math.abs(num(m[1]) - sum) < 0.005));
+  return paid ? sum : null;
+}
 
 function findPlainItems(lines) {
   const from = lines.findIndex((l) => COLUMN_HEADING.test(l));
@@ -618,6 +637,16 @@ function findPlainItems(lines) {
       const last = items[items.length - 1];
       last.qty = Number(q[1]);
       last.unit = num(q[2]);
+      continue;
+    }
+    /* "2 @ $2 30 EACH", the price with its point lost, as the phone's second Coles scan seems to have read it:
+       Powerade came up 1 x 4.60. Taken only when it multiplies out to the line above to the cent, so a
+       misread figure is never what decides it. */
+    const loose = LOOSE_QTY.exec(line);
+    if (loose && items.length && /EACH|@/i.test(line)) {
+      const last = items[items.length - 1];
+      const qty = Number(loose[1]), unit = Number(`${loose[2]}.${loose[3]}`);
+      if (qty > 0 && Math.round(qty * unit * 100) === Math.round(last.line * 100)) { last.qty = qty; last.unit = unit; }
       continue;
     }
     const m = ENDING_AMOUNT.exec(line);
@@ -672,12 +701,15 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
   const abn = proved || recalled?.abn || '';
   const date = findDate(lines);
   const time = findTime(lines, date.source);
-  const total = findTotal(lines);
-  const gst = findGst(lines, total.value);
+  const labelledTotal = findTotal(lines);
   const storeLine = findStoreLine(lines);
   const labelled = findReference(lines);
-  const docket = labelled ? '' : findDocketNumber(lines, storeLine?.number, REGISTER.exec(lines.slice(0, 12).join('\n'))?.[1]);
-  const reference = labelled || docket;
+  /* The docket's own number off the barcode, confirmed by the store and register, beats a bare receipt
+     number read beside "Receipt:": two scans of one docket then give one reference, and the duplicate
+     check works. The phone's first scan read "Receipt: 442", its second "Receipt: 4422". */
+  const docketNo = findDocketNumber(lines, storeLine?.number, REGISTER.exec(lines.slice(0, 12).join('\n'))?.[1]);
+  const docket = docketNo && (!labelled || /^\d{1,6}$/.test(labelled)) ? docketNo : '';
+  const reference = docket || labelled;
   const known = suppliers.find((k) => k.abn === abn)?.supplier;
   const named = abn ? '' : namedSupplier(lines, suppliers);
   const supplier = known ?? (named || findSupplier(lines));
@@ -685,7 +717,11 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
   const store = recallStore(read, supplier, filed) || read;
   const coded = findItems(lines);
   const plain = coded.length ? { items: [], units: null } : findPlainItems(lines);
-  const { items, why: settledWhy } = settleItems(coded.length ? coded : plain.items, total.value ?? 0);
+  const listed = coded.length ? coded : plain.items;
+  const fromItems = totalFromItems(lines, settleItems(listed, labelledTotal.value ?? 0).items, labelledTotal.value);
+  const total = fromItems === null ? labelledTotal : { value: fromItems, source: '' };
+  const gst = findGst(lines, total.value);
+  const { items, why: settledWhy } = settleItems(listed, total.value ?? 0);
   // "Total for 7 items" counts what was bought, so the quantities have to come to it as well.
   const unitsWhy = plain.units && items.reduce((n, i) => n + (i.qty ?? 0), 0) !== plain.units
     ? `The docket says ${plain.units} items and the lines read come to a different count, so one was misread or missed.` : '';
@@ -732,6 +768,9 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
   // number printed beside "Receipt:" is what a person would compare.
   if (docket) {
     flag('reference', 'The reference is the store, register and receipt number, read off the number under the barcode. Check the receipt number against the docket.');
+  }
+  if (fromItems !== null) {
+    flag('total', `The total line did not read cleanly, so the total is the item lines added up, ${fromItems.toFixed(2)}, which is what the docket says was paid. Check it.`);
   }
 
   // The money pair failing to agree means at least one digit is wrong somewhere.

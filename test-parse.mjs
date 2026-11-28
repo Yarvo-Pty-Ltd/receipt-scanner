@@ -442,6 +442,35 @@ const read = (name) => parseReceipt(fixtures[name].text, fixtures[name].words);
      /^The supplier did not scan clearly/.test(blurred.why.supplier ?? ''), blurred.why.supplier);
 }
 
+/* ================================================================ the second phone scan of the Coles docket
+   2026-11-28: the phone read it as total 1.95, GST 0.00, no store, Powerade 1 x 4.60 and reference 4422. The
+   crop showed "GSI INCLUDED IN TOTAL $1.95". It was not sent, so those misreads are put back into the real
+   reading of the same docket. */
+{
+  const base = fixtures['real-coles/bw'].text;
+  const gsi = base.replace('GST INCLUDED IN TOTAL', 'GSI INCLUDED IN TOTAL');
+  const a = parseReceipt(gsi, []);
+  ok('phone scan 2: GSI is GST, so the total is 27.10 and the GST 1.95', a.total === 27.1 && a.gst === 1.95, `${a.total} ${a.gst}`);
+  // The total line itself read without its decimal point, so no line labelled total carries 27.10.
+  const lost = gsi.replace(/lotal for 7 items: \\ \$27\.10/, 'lotal for 7 items: \\ $27 10');
+  const b = parseReceipt(lost, []);
+  ok('phone scan 2: with the total line lost, the items add up to the card payment, so the total is 27.10, flagged',
+     lost !== gsi && b.total === 27.1 && b.gst === 1.95 && b.check.includes('total') && /item lines/.test(b.why.total ?? ''),
+     `${b.total} ${b.gst} ${b.check} ${b.why.total}`);
+  const shop = lost.replace(/^.*4784 - CS YARRABILBA.*$/m, 'Store: 4784 ~ CS YARRABILBA |');
+  ok('phone scan 2: store YARRABILBA off "Store: 4784 ~ CS YARRABILBA |"', parseReceipt(shop, []).store === 'YARRABILBA', parseReceipt(shop, []).store);
+  const qty = shop.replace(/2 @ \$2\.30 EACH/g, '2 @ $2 30 EACH');
+  const c = parseReceipt(qty, []);
+  const powerade = c.items.filter((i) => /POW/.test(i.description));
+  ok('phone scan 2: Powerade 2 x 2.30 off "2 @ $2 30 EACH"', qty !== shop && powerade.length === 2 && powerade.every((i) => i.qty === 2 && i.unit === 2.3),
+     JSON.stringify(powerade));
+  const whole = qty.replace('Receipt: 442', 'Receipt: 4422');
+  const d = parseReceipt(whole, []);
+  ok('phone scan 2: reference 4784/116/4422 even with Receipt: 4422 read whole', d.reference === '4784/116/4422', d.reference);
+  ok('phone scan 2: and a bare quantity line that does not multiply out is not taken',
+     parseReceipt(shop.replace(/2 @ \$2\.30 EACH/, '2 @ $9 99 EACH'), []).items.filter((i) => /POW/.test(i.description))[0]?.qty === 1);
+}
+
 /* ================================================================ the card that paid */
 {
   // The Coles fixtures have the card's digits scrubbed to 0000; the docket printed them after "*****".
