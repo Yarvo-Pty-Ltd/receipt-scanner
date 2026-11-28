@@ -91,7 +91,7 @@ ok('the photos are the colour original and the touch-up, byte for byte',
 const index1 = JSON.parse(files.get('index.json'));
 ok('index.json lists it', index1.length === 1 && index1[0].folder === first.folder && index1[0].abn === '26008672179');
 ok('fileReceipt hands back the known suppliers, for the reader to recall ABNs from',
-   JSON.stringify(first.known) === JSON.stringify([{ supplier: 'Bunnings Warehouse', abn: '26008672179' }]), JSON.stringify(first.known));
+   JSON.stringify(first.known) === JSON.stringify([{ supplier: 'Bunnings Warehouse', abn: '26008672179', store: bunnings.store ?? '' }]), JSON.stringify(first.known));
 ok('the commit message names the reference, supplier and total', gh.messages()[0].startsWith('R-260911-0717 Bunnings Warehouse 270.44'), gh.messages()[0]);
 
 const shouted = await fileReceipt(io(), payload({ ...bunnings, supplier: 'BUNNINGS WAREHOUSE', reference: 'T-2', time: '09:00' }), { now: NOW });

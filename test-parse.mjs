@@ -410,6 +410,18 @@ const read = (name) => parseReceipt(fixtures[name].text, fixtures[name].words);
   ok('coles poor scan: the supplier is Coles, off "Coles OLD AU", not the Served By line',
      poor.supplier === 'Coles' && !poor.check.includes('supplier'), `${poor.supplier} ${poor.check}`);
   ok('coles poor scan: the GST is still confirmed by the taxable lines', poor.corroborated, String(poor.corroborated));
+  ok('coles poor scan: with nothing on file the store stays as read', poor.store === 'YAKRRABILBA', poor.store);
+  const poorText = fixtures['real-coles/bw'].text.replace(/YARRABILBA/, 'YAKRRABILBA')
+    .replace(/Served By: Assisted Checkout/, 'Served By. Assisted di');
+  const onFile = [{ supplier: 'Coles', abn: '45004189708', store: 'YARRABILBA' }];
+  const fixed = parseReceipt(poorText, [], { filed: onFile });
+  ok('coles poor scan: YAKRRABILBA is put back as the YARRABILBA already filed under Coles', fixed.store === 'YARRABILBA', fixed.store);
+  const other = parseReceipt(poorText, [], { filed: [{ supplier: 'Bunnings Warehouse', abn: '26008672179', store: 'YARRABILBA' }] });
+  ok('a store filed under another supplier is not used', other.store === 'YAKRRABILBA', other.store);
+  const two = parseReceipt(poorText, [], { filed: [...onFile, { supplier: 'Coles', abn: '', store: 'YAKRABILBA' }] });
+  ok('two filed stores the same distance away leave the reading alone', two.store === 'YAKRRABILBA', two.store);
+  const far = parseReceipt(poorText.replace('YAKRRABILBA', 'LOGANHOLME'), [], { filed: onFile });
+  ok('a different branch is not turned into the filed one', far.store === 'LOGANHOLME', far.store);
 }
 
 /* ================================================================ a docket label is never the supplier */

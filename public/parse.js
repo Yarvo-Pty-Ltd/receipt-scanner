@@ -422,6 +422,42 @@ function findStore(lines, known, supplier) {
   return taken.join(', ').slice(0, 80);
 }
 
+/* A store name put back the way it was filed before. The phone's scan of the Yarrabilba docket on
+   2026-11-28 read the store as YAKRRABILBA; Coles at YARRABILBA was already on file. Only stores filed
+   under the same supplier are candidates, the name has to be within one edit (two for a name of ten
+   letters or more), and only one filed store may be that close, or the reading is left as it is.
+   A branch is not chosen by a guess: a different branch of the same chain is never one letter away
+   in practice, and when two filed ones are, neither is used. `filed` is [{ supplier, store }]. */
+function recallStore(read, supplier, filed) {
+  const key = (s) => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const got = key(read);
+  if (!got || !supplier) return '';
+  const stores = [...new Set((Array.isArray(filed) ? filed : [])
+    .filter((f) => f?.store && letters(f.supplier) === letters(supplier)).map((f) => String(f.store)))];
+  const exact = stores.find((s) => key(s) === got);
+  if (exact) return exact;
+  const allowed = got.length >= 10 ? 2 : got.length >= 5 ? 1 : 0;
+  const near = stores.map((s) => ({ s, d: editDistance(got, key(s)) })).filter((c) => c.d <= allowed);
+  if (!near.length) return '';
+  const best = Math.min(...near.map((c) => c.d));
+  const closest = near.filter((c) => c.d === best);
+  return closest.length === 1 ? closest[0].s : '';
+}
+
+function editDistance(a, b) {
+  const row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const keep = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = keep;
+    }
+  }
+  return row[b.length];
+}
+
 /* ---------------------------------------------------------------- item lines
    Bunnings starts each item line with its EAN-13 product code, and prints the quantity, unit price and
    line total under the description:
@@ -624,7 +660,8 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
   const known = suppliers.find((k) => k.abn === abn)?.supplier;
   const named = known ? '' : namedSupplier(lines, suppliers);
   const supplier = known ?? (named || findSupplier(lines));
-  const store = storeLine?.name ?? findStore(lines, SUPPLIERS[abn], supplier);
+  const read = storeLine?.name ?? findStore(lines, SUPPLIERS[abn], supplier);
+  const store = recallStore(read, supplier, filed) || read;
   const coded = findItems(lines);
   const plain = coded.length ? { items: [], units: null } : findPlainItems(lines);
   const { items, why: settledWhy } = settleItems(coded.length ? coded : plain.items, total.value ?? 0);

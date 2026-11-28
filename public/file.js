@@ -149,7 +149,7 @@ export function planFiling({ paths, index }, payload, now = new Date()) {
     note: r.note, items: r.items, sentAt: now.toISOString(),
     photos: { colour: colour ? 'colour.jpg' : null, bw: bw ? 'bw.jpg' : null, ...(pdf ? { pdf: 'receipt.pdf' } : {}) },
   };
-  const entry = { folder, ref, supplier: r.supplier, abn: r.abn, reference: r.reference };
+  const entry = { folder, ref, supplier: r.supplier, abn: r.abn, reference: r.reference, store: r.store ?? '' };
   // The same shape and order record.py writes, so its rebuild in the Action is a no-op when nothing was deleted.
   const index_ = [...have.index, entry].sort((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : a.folder < b.folder ? -1 : 1));
 
@@ -162,8 +162,12 @@ export function planFiling({ paths, index }, payload, now = new Date()) {
   ].filter(Boolean);
 
   const message = `${ref} ${r.supplier} ${money2(r.total)}\n\n${r.category}, ${r.payment}${r.job ? `, ${r.job}` : ''}, purchased by ${r.purchasedBy}`;
-  // Every supplier on file with its ABN, for the reader to name the next docket from.
-  const known = index_.filter((e) => e.abn).map(({ supplier, abn }) => ({ supplier, abn }));
+  // Every supplier on file with its ABN and every store filed under it, for the reader to name the next
+  // docket from and to put a misread store name back the way it was filed. One entry per combination.
+  const seen = new Set();
+  const known = index_.filter((e) => e.abn || e.store)
+    .map(({ supplier, abn, store }) => ({ supplier, abn: abn ?? '', store: store ?? '' }))
+    .filter((k) => { const key = JSON.stringify(k); return !seen.has(key) && seen.add(key); });
   return { ref, vendor, folder, files, message, known };
 }
 

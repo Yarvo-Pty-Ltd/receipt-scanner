@@ -100,7 +100,8 @@ def write_index(root, rows):
     """index.json from the folders, in the shape and order public/file.js writes it, so a rebuild with
     nothing deleted leaves the file byte for byte as the phone left it. Written only when it changed."""
     entries = sorted(({'folder': name, 'ref': d.get('ref') or '', 'supplier': d.get('supplier') or '',
-                       'abn': d.get('abn') or '', 'reference': d.get('reference') or ''} for name, d in rows),
+                       'abn': d.get('abn') or '', 'reference': d.get('reference') or '',
+                       'store': d.get('store') or ''} for name, d in rows),
                      key=lambda e: (e['ref'], e['folder']))
     text = json.dumps(entries, indent=2, ensure_ascii=False) + '\n'
     path = root / INDEX
