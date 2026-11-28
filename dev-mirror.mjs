@@ -28,7 +28,7 @@ const mirror = path.join(tmpdir(), 'yarvo-receipt-scanner');
 // check-assets.mjs have no dependencies and run in place, and the last two read the
 // website across the Drive tree, which the mirror cannot see.
 const SOURCES = ['public', 'package.json', 'test.mjs', 'test-file.mjs', 'fake-github.mjs', 'serve.mjs', 'browser-test.mjs',
-                 'live-test.mjs', 'test-parse.mjs', 'ocr-fixtures.json', 'bench.mjs', 'bench', 'test-scan.mjs', 'record.py'];
+                 'live-test.mjs', 'test-queue.mjs', 'test-parse.mjs', 'ocr-fixtures.json', 'bench.mjs', 'bench', 'test-scan.mjs', 'record.py'];
 const SUITE = ['test-file.mjs'];
 
 if (process.argv[2] === '--where') {

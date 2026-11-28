@@ -9,6 +9,7 @@ import { warp, usableQuad, startScan, cameraAvailable } from './scan.js';
 import { fileReceipt } from './file.js';
 import { githubIO } from './github.js';
 import { REPO, BRANCH } from './config.js';
+import { openQueue, drain } from './queue.js';
 
 const $ = (id) => document.getElementById(id);
 const STAGES = ['capture', 'scan', 'adjust', 'reading', 'review', 'sent'];
@@ -35,6 +36,12 @@ const KEY = 'yarvo.receipt.key';
 // Suppliers already filed, with their ABNs, kept from the last filing: the reader recalls an ABN it only
 // half read, and names a supplier the way it was filed before.
 const FILED = 'yarvo.receipt.suppliers';
+// Which payment method each card paid with, keyed by the card's last four digits or POWERPASS, learned
+// from what a person picks. Kept on this phone only; the digits are never filed.
+const CARDS = 'yarvo.receipt.cards';
+
+let lastRead = null;   // what the reader made of the docket on the form, filed beside what was sent
+let lastCard = '';     // the card key read off it
 
 let capture = null;   // { dataUrl, mediaType, name }
 let session = null;   // the open camera, while the scan stage is up
@@ -439,6 +446,10 @@ function showItems(list) {
 
 function toReview(read, problem) {
   const r = read || {};
+  lastRead = read && !problem ? { supplier: r.supplier, store: r.store, abn: r.abn, date: r.date, time: r.time,
+                                  reference: r.reference, total: r.total, gst: r.gst, items: (r.items ?? []).length } : null;
+  lastCard = r.card || '';
+  const paidBy = lastCard ? store.get(CARDS, {})[lastCard] : '';
   $('f-supplier').value = r.supplier ?? '';
   $('f-store').value = r.store ?? '';
   showItems(r.items);
@@ -467,7 +478,11 @@ function toReview(read, problem) {
       if (field === 'total') notes.push('No total could be found on it, so type that one in.');
       if (field === 'supplier') notes.push('The supplier name could not be read, which is normal when it is a logo.');
     }
-    if (r.abn) notes.push(`The ABN ${formatAbn(r.abn)} passed its check digits, so that one is right.`);
+    if (r.abn && !r.check?.includes('abn')) notes.push(`The ABN ${formatAbn(r.abn)} passed its check digits, so that one is right.`);
+    if (paidBy && PAYMENTS.includes(paidBy)) {
+      $('f-payment').value = paidBy;
+      notes.push(`Paid with the ${paidBy}, the same card as last time. Change it if that is wrong.`);
+    }
     // The parser has already proved the GST when it agrees with the total or with the docket's
     // taxable lines, and a note that contradicts that proof is the warning the crew learns to skip.
     for (const check of [checkGst(r.total, r.gst, r.items)]) {
@@ -570,53 +585,87 @@ async function send(event) {
   if (capture.mediaType !== 'application/pdf' && capture.original) {
     payload.photos = { colour: capture.original, bw: capture.treatments?.[0]?.dataUrl ?? capture.dataUrl };
   }
-  // Held until the filing is confirmed, so an aeroplane-mode moment on a site with no signal does not
-  // lose the capture outright.
-  const held = store.set(PENDING, payload);
+  if (lastRead) payload.read = lastRead;
 
-  await deliver(payload, held);
+  // What a person picks is what this card pays with, so the next docket paid with it is filled in.
+  if (lastCard && PAYMENTS.includes(receipt.payment)) store.set(CARDS, { ...store.get(CARDS, {}), [lastCard]: receipt.payment });
+  // The name this phone keeps is its user's, which is the sender's.
+  store.set(REMEMBER, receipt.sentBy || receipt.purchasedBy);
+  if (receipt.job) {
+    store.set(JOBS, [receipt.job, ...store.get(JOBS, []).filter((j) => j !== receipt.job)].slice(0, 12));
+    fillJobs();
+  }
+
+  // Into the queue before anything leaves the phone. It leaves the queue only when GitHub has the commit.
+  let entry = null;
+  try { entry = await queue.add(payload); } catch { /* held nowhere: deliver says so if the send fails */ }
+  await deliver(payload, entry);
 }
 
-async function deliver(payload, held) {
+/* One receipt to GitHub, learning the suppliers on file from the answer. Shared by Send and the queue. */
+async function fileOne(payload) {
+  const filed = await fileReceipt(githubIO({ repo: REPO, branch: BRANCH, token: store.get(KEY, '') }), payload);
+  if (filed.known) store.set(FILED, filed.known);
+  return filed;
+}
+
+async function deliver(payload, entry) {
   const button = $('send');
   button.disabled = true;
   button.textContent = 'Sending…';
   say($('form-msg'), '', 'bad');
 
   try {
-    const filed = await fileReceipt(githubIO({ repo: REPO, branch: BRANCH, token: store.get(KEY, '') }), payload);
+    const filed = await fileOne(payload);
+    if (entry) await queue.remove(entry.id);
     // Already filed: sending again cannot succeed, so the phone stops holding it.
     if (filed.duplicate) {
-      store.drop(PENDING);
       say($('form-msg'), `This receipt is already filed as "${filed.duplicate}". To send it again, delete that folder from ${REPO} first.`, 'bad');
       return;
     }
-
-    store.drop(PENDING);
-    // The name this phone keeps is its user's, which is the sender's.
-    store.set(REMEMBER, payload.receipt.sentBy || payload.receipt.purchasedBy);
-    if (payload.receipt.job) {
-      const jobs = [payload.receipt.job, ...store.get(JOBS, []).filter((j) => j !== payload.receipt.job)].slice(0, 12);
-      store.set(JOBS, jobs);
-      fillJobs();
-    }
-    if (filed.known) store.set(FILED, filed.known);
     sent(payload.receipt, filed);
+    sendWaiting();   // and anything held from earlier, now there is signal
   } catch (err) {
+    if (err.invalid) {
+      // It can never be filed as it stands, so it is not kept: the form is still here to fix it on.
+      if (entry) await queue.remove(entry.id);
+      say($('form-msg'), err.message, 'bad');
+      return;
+    }
+    if (entry) await queue.failed(entry.id, reasonFor(err));
     if (err.noToken || err.badToken) $('key-setup').open = true;
-    const kept = held
-      ? 'It is held on this phone, so leave the page open and press Send again once you have signal.'
-      : 'This phone would not hold a copy, so do not close the page: press Send again once you have signal.';
-    say($('form-msg'), `${err.message} ${kept}`, 'bad');
+    if (!entry) {
+      say($('form-msg'), `${reasonFor(err)} This phone would not hold a copy, so do not close the page: press Send again once you have signal.`, 'bad');
+      return;
+    }
+    waiting(payload.receipt, err);
   } finally {
     button.disabled = false;
     button.textContent = 'Send receipt';
+    showQueue();
   }
 }
 
-function sent(receipt, filed) {
-  $('sent-lede').textContent = `Filed under ${filed.vendor} in the receipts record.`;
+const reasonFor = (err) => (err?.offline ? 'There is no signal.' : err?.message || 'The send did not finish.');
 
+/* Held on the phone, not filed yet. The crew carries on scanning; the queue files it when it can. */
+function waiting(receipt, err) {
+  $('sent-title').textContent = 'Saved on this phone';
+  const memoryOnly = queue.kind === 'memory'
+    ? ' This browser will not keep it if the page is closed, so leave it open until it sends.' : '';
+  $('sent-lede').textContent = `${reasonFor(err)} It sends by itself when the phone has signal and the app is open, or tap Send now at the top.${memoryOnly}`;
+  detailRows(receipt, null);
+  show('sent');
+}
+
+function sent(receipt, filed) {
+  $('sent-title').textContent = 'Receipt filed';
+  $('sent-lede').textContent = `Filed under ${filed.vendor} in the receipts record.`;
+  detailRows(receipt, filed);
+  show('sent');
+}
+
+function detailRows(receipt, filed) {
   const detail = $('sent-detail');
   detail.innerHTML = '';
   const rows = [['Supplier', receipt.supplier], ['Date', [auDate(receipt.date), receipt.time].filter(Boolean).join(' ')],
@@ -626,13 +675,12 @@ function sent(receipt, filed) {
   if (receipt.store) rows.splice(1, 0, ['Store', receipt.store]);
   if (receipt.job) rows.push(['Job', receipt.job]);
   if (receipt.items?.length) rows.push(['Items', String(receipt.items.length)]);
-  rows.unshift(['Internal reference', filed.ref]);
+  if (filed) rows.unshift(['Internal reference', filed.ref]);
   for (const [term, value] of rows) {
     const dt = document.createElement('dt'); dt.textContent = term;
     const dd = document.createElement('dd'); dd.textContent = value;
     detail.append(dt, dd);
   }
-  show('sent');
 }
 
 /* The remembered jobs are rebuilt every time the form comes back, not once at startup:
@@ -663,38 +711,84 @@ function reset() {
   show('capture');
 }
 
-/* ---------------------------------------------------------------- start */
-function resumePending() {
-  const banner = $('pending');
-  const payload = store.get(PENDING);
-  if (!payload?.receipt || !payload?.image) return;
+/* ---------------------------------------------------------------- waiting receipts
+   Everything in the queue, listed at the top of every stage, with Send now. Each can be discarded, with
+   a second tap, because a discarded receipt is gone. */
+const queue = await openQueue();
 
-  banner.textContent = `A receipt from ${payload.receipt.supplier} never finished sending. `;
-  const retry = document.createElement('button');
-  retry.type = 'button';
-  retry.className = 'btn ghost';
-  retry.textContent = 'Send it now';
-  retry.addEventListener('click', async () => {
-    capture = { dataUrl: payload.image.dataUrl, mediaType: payload.image.mediaType, name: 'held' };
-    banner.textContent = '';
-    toReview(payload.receipt, '');
-    // A receipt held before Purchased by existed carries submittedBy instead.
-    setPeople(payload.receipt.purchasedBy ?? payload.receipt.submittedBy ?? '', !!payload.receipt.otherSender,
-              payload.receipt.otherSender ? payload.receipt.sentBy ?? '' : '');
-    $('f-category').value = payload.receipt.category;
-    $('f-payment').value = payload.receipt.payment;
-    $('f-job').value = payload.receipt.job || '';
-    $('f-note').value = payload.receipt.note || '';
-    $('review-preview').src = payload.image.dataUrl;
-    $('review-preview').hidden = payload.image.mediaType === 'application/pdf';
-  });
-  const discard = document.createElement('button');
-  discard.type = 'button';
-  discard.className = 'btn ghost';
-  discard.textContent = 'Discard';
-  discard.addEventListener('click', () => { store.drop(PENDING); banner.textContent = ''; });
-  banner.append(retry, discard);
+const button = (text, onClick) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn ghost';
+  b.textContent = text;
+  b.addEventListener('click', onClick);
+  return b;
+};
+
+async function showQueue(said = '') {
+  const banner = $('pending');
+  const held = await queue.list().catch(() => []);
+  banner.replaceChildren();
+  if (!held.length && !said) return;
+  if (said) {
+    const p = document.createElement('p');
+    p.textContent = said;
+    banner.append(p);
+  }
+  if (!held.length) return;
+  const head = document.createElement('p');
+  head.textContent = held.length === 1 ? '1 receipt is waiting to send.' : `${held.length} receipts are waiting to send.`;
+  banner.append(head);
+  const list = document.createElement('ul');
+  for (const e of held) {
+    const r = e.payload.receipt ?? {};
+    const li = document.createElement('li');
+    // textContent throughout: the supplier came off a photo.
+    const what = document.createElement('span');
+    what.textContent = `${r.supplier || 'Receipt'}, $${money(r.total)}, ${auDate(r.date)}${e.error ? `. ${e.error}` : ''}`;
+    let armed = false;
+    const drop = button('Discard', async () => {
+      if (!armed) { armed = true; drop.textContent = 'Tap again to discard'; return; }
+      await queue.remove(e.id);
+      showQueue();
+    });
+    li.append(what, drop);
+    list.append(li);
+  }
+  banner.append(list, button('Send now', () => sendWaiting(true)));
 }
+
+/* Files everything waiting, oldest first. Runs when the app opens, when the phone gets signal back, when
+   the app comes back to the front, after a receipt files, and on Send now. One run at a time. */
+let draining = false;
+async function sendWaiting(asked = false) {
+  if (draining) return;
+  if (!store.get(KEY, '')) { if (asked) { $('key-setup').open = true; showQueue('Paste the receipts code at the foot of the page first.'); } return; }
+  draining = true;
+  try {
+    if (!(await queue.list()).length) return;
+    const outcomes = await drain(queue, fileOne);
+    const filed = outcomes.filter((o) => o.filed && !o.filed.duplicate).length;
+    const dupes = outcomes.filter((o) => o.filed?.duplicate).map((o) => o.filed.duplicate);
+    const stuck = outcomes.find((o) => o.error);
+    const said = [filed ? `${filed} waiting receipt${filed === 1 ? '' : 's'} filed.` : '',
+                  ...dupes.map((d) => `One was already filed as "${d}", so it was not filed again.`),
+                  stuck && asked ? reasonFor(stuck.error) : ''].filter(Boolean).join(' ');
+    if (stuck?.error?.badToken || stuck?.error?.noToken) $('key-setup').open = true;
+    await showQueue(said);
+  } finally {
+    draining = false;
+  }
+}
+
+/* A receipt held by the page before 2026-11-28 sat in one localStorage slot. It moves into the queue. */
+async function adoptOldPending() {
+  const old = store.get(PENDING);
+  if (!old?.receipt || !old?.image) return;
+  try { await queue.add(old); store.drop(PENDING); } catch { /* left where it was, to try again next open */ }
+}
+
+/* ---------------------------------------------------------------- start */
 
 fillSelect($('f-category'), CATEGORIES, 'Pick one');
 fillSelect($('f-payment'), PAYMENTS, 'Pick one');
@@ -774,8 +868,22 @@ $('key-form').addEventListener('submit', (e) => {
 window.addEventListener('hashchange', useKey);
 useKey();
 
-resumePending();
+await adoptOldPending();
+showQueue();
+sendWaiting();
+window.addEventListener('online', () => sendWaiting());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sendWaiting(); });
+
+/* The service worker keeps the app and its reader on the phone, so it opens and reads with no signal.
+   On a first visit the page waits for it to take charge, up to four seconds, before fetching the
+   reader, so the reader's files pass through it and are kept. */
+const offlineReady = 'serviceWorker' in navigator
+  ? navigator.serviceWorker.register('sw.js').then(() => (navigator.serviceWorker.controller ? null : new Promise((done) => {
+    navigator.serviceWorker.addEventListener('controllerchange', done, { once: true });
+    setTimeout(done, 4000);
+  }))).catch(() => {})
+  : Promise.resolve();
 
 // The reader's files are 13 MB on a first visit. Fetching them now, rather than when a
 // photo arrives, is the difference between a wait the crew notices and one they do not.
-warmUp();
+offlineReady.then(() => warmUp());

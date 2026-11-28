@@ -14,6 +14,9 @@ const OCR = {
   corePath: 'assets/ocr/',      // a directory: the library picks the SIMD build when the
   langPath: 'assets/ocr/',      // device supports it, and the plain one when it does not
   gzip: true,                   // eng.traineddata.gz is stored compressed
+  // The worker loads from its own address rather than a blob, so the service worker sees what it fetches
+  // and keeps the OCR core for reading with no signal.
+  workerBlobURL: false,
 };
 
 // One worker for the life of the page. Starting it costs the download and a second or two

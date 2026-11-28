@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node verify.mjs && node test.mjs && node test-parse.mjs && node test-combine.mjs && node test-enhance.mjs && node test-scan.mjs && node test-file.mjs && node compare-tokens.mjs && node check-assets.mjs",
+    "test": "node verify.mjs && node test.mjs && node test-parse.mjs && node test-combine.mjs && node test-enhance.mjs && node test-scan.mjs && node test-file.mjs && node test-queue.mjs && node compare-tokens.mjs && node check-assets.mjs",
     "dev": "node dev-mirror.mjs serve.mjs"
   }
 }

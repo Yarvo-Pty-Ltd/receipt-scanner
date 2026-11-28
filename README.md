@@ -28,6 +28,8 @@ so there is no API key and no per-receipt cost.
     public/file.js             where a receipt is filed, its reference, the duplicate check, the commit
     public/github.js           the receipts repo over GitHub's Git Data API, one commit per receipt
     public/config.js           the receipts repo's name and branch
+    public/queue.js            receipts waiting to be filed, in IndexedDB, until GitHub confirms each
+    public/sw.js               the service worker that keeps the app and its reader for no signal
     public/manifest.webmanifest  the home screen app, deliberately with no start_url
     public/assets/icons/       the home screen icon and its sizes
     .github/workflows/pages.yml  publishes public/ to GitHub Pages on every push to main
@@ -47,7 +49,8 @@ so there is no API key and no per-receipt cost.
     bench/scan.mjs             scores the corner finder against where the paper was placed
     bench/real/                8 iPhone frames of a docket on a white bench, at detector size
     fake-github.mjs            the slice of GitHub's API github.js uses, in memory
-    test-file.mjs              filing through the fake GitHub, 39 checks
+    test-file.mjs              filing through the fake GitHub, 43 checks
+    test-queue.mjs             the queue of waiting receipts, 11 checks
     test-save.mjs              filing, then record.py and the workbook, Excel recalculating it
     live-test.mjs              the live site filing to the real repo, on a scratch branch
     browser-test.mjs           the real page in a real browser, 48 checks
@@ -396,6 +399,27 @@ GitHub settings, make a new one, and paste it on every phone that should keep wo
 with a dead code says so when it sends, opens the code box, and holds the receipt until the new
 code is in.
 
+## No signal
+
+A receipt goes into a queue on the phone (`public/queue.js`, in IndexedDB) before anything is sent, and
+leaves it only when GitHub has the commit, or answers that it already has that receipt. With no signal
+the Sent screen says "Saved on this phone", and the next receipt waits beside it: before 2026-11-28 the
+page held one unsent receipt in one localStorage slot, and a second sent with no signal overwrote the
+first. Everything waiting is listed at the top of the page with Send now, and each can be discarded with
+a second tap. The queue files itself, oldest first, when the app opens, when the phone gets signal back,
+when the app comes back to the front, and after any receipt files. iOS does not let a web app send in
+the background, so a receipt waits until the app is next open with signal.
+
+The service worker (`public/sw.js`) keeps the page, its scripts and the reader on the phone, so the app
+opens, scans and reads with no signal once it has been opened with signal before. The page and scripts
+are fetched fresh whenever there is signal, so a deploy arrives on the next open; the fonts, images and
+OCR engine come from the phone first. On a first visit the page waits up to four seconds for the worker
+before fetching the reader, so its files pass through and are kept.
+
+The card that paid is read off the docket: the last four digits after a masked number (`***** 3206`), or
+POWERPASS for a Bunnings trade account. The phone remembers which payment method a person picked for
+that card and picks it on the next docket paid with it. The digits stay on the phone and are never filed.
+
 ## Where receipts go
 
 Each send is one commit to `Yarvo-Pty-Ltd/receipts-data`, laid out by vendor:
@@ -454,7 +478,9 @@ and links to it. The Dashboard is built once into the empty tab (totals,
 by category, by payment, by month of receipt date) and left alone after that; By job at its
 foot and the three payment card names are rewritten each run. Sent by, Receipt time, Store and
 Internal reference came after the first Dashboard and sit at the end of the log, columns O, P, Q and
-R, so its formulas on columns B to N kept their place. Column E, the reference printed on the docket, is headed
+R, so its formulas on columns B to N kept their place. Column S, Corrected, lists the fields a person
+changed from what the phone read (`store, total`), `none` when they changed nothing, and is blank for a
+PDF or a receipt filed before 2026-11-28. `details.json` keeps the reading itself under `read`. Column E, the reference printed on the docket, is headed
 External reference. The Items tab holds a row per item line, with the
 receipt's date, supplier, store, external reference and job beside the code, description, quantity,
 unit price, line total, the item's category, its GST share, the docket's category and the internal

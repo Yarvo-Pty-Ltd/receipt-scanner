@@ -643,6 +643,23 @@ function taxableGst(lines, items, total, gst) {
   return taxableExplains(items, total, gst) === true;
 }
 
+/* ---------------------------------------------------------------- the card
+   Which card paid, as a key the phone can learn: the last four digits of a masked card number, or
+   POWERPASS for a Bunnings trade account. Coles prints "***** 3206 VISA" and Tesseract read the stars as
+   "xxxxx". Bunnings prints the tender as "PowerPass $270.44", read as PouerPass and PoverPass, under a
+   "PowerPass Sale" heading and over "Total PowerPass Savings", neither of which is the tender. The key
+   stays on the phone: it is never filed. */
+const MASKED_CARD = /(?:[x*X#•]\s*){3,}-?\s*(\d{4})\b/;
+const POWERPASS_TENDER = /\bPo[wvu]er\s*Pa[s5][s5]\b(?!\s*(?:Sale|Savings))[^\n]*?\$?\s*\d+[.,]\d{2}/i;
+
+function findCard(lines) {
+  for (const line of lines) {
+    const m = MASKED_CARD.exec(line);
+    if (m) return m[1];
+  }
+  return lines.some((l) => POWERPASS_TENDER.test(l) && !/SAVINGS/i.test(l)) ? 'POWERPASS' : '';
+}
+
 /* ---------------------------------------------------------------- the parse */
 /* `filed` is [{ supplier, abn }] from receipts already filed (the receipts repo's index, which the phone
    keeps after each filing), so an ABN or a name typed in once is recalled after. */
@@ -757,6 +774,7 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
     check,     // fields the page should mark for a second look
     why,       // and what to say about each
     missing,   // fields the parser could not find at all
+    card: findCard(lines),   // the card that paid, as a key to learn: last four digits or POWERPASS
   };
 }
 

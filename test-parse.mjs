@@ -442,6 +442,21 @@ const read = (name) => parseReceipt(fixtures[name].text, fixtures[name].words);
      /^The supplier did not scan clearly/.test(blurred.why.supplier ?? ''), blurred.why.supplier);
 }
 
+/* ================================================================ the card that paid */
+{
+  // The Coles fixtures have the card's digits scrubbed to 0000; the docket printed them after "*****".
+  const coles = ['real-coles/bw', 'real-coles/colour'].map((k) => read(k).card);
+  ok('card: the last four digits are read off the Coles docket, after the masked number', coles.every((c) => c === '0000'), coles.join(' | '));
+  const bunnings = Object.keys(fixtures).filter((k) => k.startsWith('real-bunnings/')).map((k) => read(k).card);
+  ok('card: every real Bunnings reading is the PowerPass account, off its tender line', bunnings.length === 12 && bunnings.every((c) => c === 'POWERPASS'),
+     bunnings.join(' | '));
+  const t = (text) => parseReceipt(text, []).card;
+  ok('card: "PowerPass Sale" and "Total PowerPass Savings" are not the tender',
+     t('PowerPass Sale\nTOTAL 10.00\nTotal PowerPass Savings\n$3.76') === '', t('PowerPass Sale\nTOTAL 10.00\nTotal PowerPass Savings\n$3.76'));
+  ok('card: a masked number with stars or #s gives its last four', t('CARD ****-****-****-1234\nTOTAL 5.00') === '1234' && t('#### 9876 MASTERCARD') === '9876');
+  ok('card: no card printed, no card', t('CASH 20.00\nTOTAL 18.00') === '');
+}
+
 /* ================================================================ recalling suppliers from what was filed */
 {
   const t = (text, filed) => parseReceipt(text, [], { filed });

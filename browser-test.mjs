@@ -80,9 +80,12 @@ await page.setViewport({ width: 430, height: 900, deviceScaleFactor: 2, isMobile
    page on github.io. Anything else goes through untouched. */
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type, accept',
                'access-control-allow-methods': 'GET, POST, PATCH, OPTIONS' };
+// noSignal cuts GitHub off the way a site with no reception does: the request fails before any answer.
+let noSignal = false;
 await page.setRequestInterception(true);
 page.on('request', (r) => {
   if (!r.url().startsWith('https://api.github.com/')) return r.continue();
+  if (noSignal) return r.abort('internetdisconnected');
   if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: CORS });
   const body = r.postData();
   const [status, json] = gh.handle(r.method(), r.url(), r.headers(), body ? JSON.parse(body) : undefined);
@@ -91,8 +94,13 @@ page.on('request', (r) => {
 
 const errors = [], requests = [];
 page.on('pageerror', (e) => errors.push(String(e)));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
-page.on('requestfailed', (r) => errors.push(`request failed: ${r.url()} ${r.failure()?.errorText}`));
+// A request to GitHub cut on purpose by noSignal is the test, not a fault in the page.
+const cut = (text) => /ERR_INTERNET_DISCONNECTED/.test(text);
+page.on('console', (m) => { if (m.type() === 'error' && !cut(m.text())) errors.push(`console: ${m.text()}`); });
+page.on('requestfailed', (r) => {
+  if (r.url().startsWith('https://api.github.com/') && cut(r.failure()?.errorText ?? '')) return;
+  errors.push(`request failed: ${r.url()} ${r.failure()?.errorText}`);
+});
 page.on('request', (r) => requests.push(r.url()));
 
 await page.goto(BASE, { waitUntil: 'networkidle0' });
@@ -280,6 +288,73 @@ ok('and the job list carries the last job',
 ok('and the item list from the last receipt is cleared',
    (await page.$$('#items-list li')).length === 0 && await page.$eval('#items', (el) => el.hidden));
 
+/* ------------------------------------------------ no signal: the queue
+   Two dockets sent with GitHub unreachable. Before 2026-11-28 the second overwrote the first. Both must wait,
+   survive the app being closed and opened, and both file once there is signal. Each docket carries a masked
+   card number, so the card learned on the first is picked on the second. */
+async function feed(target, reference) {
+  await target.evaluate(async (ref) => {
+    const c = document.createElement('canvas');
+    c.width = 760; c.height = 1240;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, 760, 1240);
+    x.fillStyle = '#000'; x.font = '30px monospace';
+    const lines = ['BUNNINGS WAREHOUSE', 'UNDERWOOD QLD', 'ABN 26 008 672 179', '',
+                   'TAX INVOICE', `Docket ${ref}`, '19/08/2026  14:32', '',
+                   '9312261107567 FENCE BRACKET', '12 @ $8.00          $96.00',
+                   '4892210181954 SCREWS 8G 50MM', '1 @ $88.20          $88.20', '',
+                   'SUBTOTAL            184.20', 'TOTAL              $184.20',
+                   'EFTPOS              184.20', 'CARD XXXX XXXX 4321', '', 'GST INCLUDED         16.75'];
+    lines.forEach((l, i) => x.fillText(l, 40, 80 + i * 58));
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.95));
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], 'receipt.jpg', { type: 'image/jpeg' }));
+    const input = document.getElementById('file');
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, reference);
+  await target.waitForFunction(() => !document.getElementById('stage-review').hidden, { timeout: 120000 }).catch(() => {});
+}
+
+async function sendOffline(reference, payment) {
+  await feed(page, reference);
+  const picked = await page.$eval('#f-payment', (el) => el.value);
+  await page.$eval('#f-date', (el) => { el.value = '2026-08-19'; });
+  await page.select('#items-list li:nth-child(1) select', 'Materials');
+  if (payment) await page.select('#f-payment', payment);
+  await page.click('#send');
+  await page.waitForFunction(() => !document.getElementById('stage-sent').hidden, { timeout: 30000 }).catch(() => {});
+  return { picked, title: await page.$eval('#sent-title', (el) => el.textContent) };
+}
+
+const commitsBefore = gh.commitCount();
+noSignal = true;
+const first = await sendOffline('5001-0001', 'Yarvo Pools Card');
+ok('queue: with no signal the receipt is saved on the phone, not lost', first.title === 'Saved on this phone', first.title);
+await page.click('#again');
+const second = await sendOffline('5001-0002', '');
+ok('card: the payment is picked from the card learned on the last send', second.picked === 'Yarvo Pools Card', second.picked || 'nothing picked');
+const waitingNow = await page.$eval('#pending', (el) => el.textContent);
+ok('queue: two receipts sent offline are both waiting', second.title === 'Saved on this phone' && /2 receipts are waiting/.test(waitingNow), waitingNow);
+await page.reload({ waitUntil: 'networkidle0' });
+await page.waitForFunction(() => /waiting/.test(document.getElementById('pending').textContent), { timeout: 10000 }).catch(() => {});
+const afterReload = await page.$eval('#pending', (el) => el.textContent);
+ok('queue: still 2 waiting after a reload', /2 receipts are waiting/.test(afterReload) && gh.commitCount() === commitsBefore, afterReload);
+noSignal = false;
+await page.evaluate(() => [...document.querySelectorAll('#pending button')].find((b) => b.textContent === 'Send now')?.click());
+await page.waitForFunction(() => !/waiting to send/.test(document.getElementById('pending').textContent), { timeout: 30000 }).catch(() => {});
+const afterSignal = await page.$eval('#pending', (el) => el.textContent);
+const filedNow = [...gh.files().keys()].filter((p) => /5001-000[12]|R-260819/.test(p) && p.endsWith('details.json'));
+ok('queue: both filed when signal returns, nothing left waiting',
+   gh.commitCount() === commitsBefore + 2 && !/waiting to send/.test(afterSignal) && /2 waiting receipts filed/.test(afterSignal),
+   `${gh.commitCount() - commitsBefore} commits, banner "${afterSignal}"`);
+const queued = [...gh.files()].filter(([p]) => p.endsWith('details.json')).map(([, b]) => JSON.parse(b)).filter((d) => /5001/.test(d.reference));
+ok('queue: each filed receipt carries what the reader read, and no card digits',
+   queued.length === 2 && queued.every((d) => d.read && Array.isArray(d.corrected) && !JSON.stringify(d).includes('4321')),
+   JSON.stringify(queued.map((d) => ({ ref: d.reference, corrected: d.corrected }))));
+void filedNow;
+await page.click('#again').catch(() => {});
+
 /* ------------------------------------------------ rejects what it should */
 const rejected = await page.evaluate(async () => {
   const dt = new DataTransfer();
@@ -387,6 +462,33 @@ ok('with the reason on screen rather than a dead button',
    /camera could not be opened/i.test(refusal.msg), refusal.msg);
 ok('and the file picker is still there to fall back on', refusal.picker);
 await denied.close();
+
+/* ------------------------------------------------ no network at all
+   A page with no request interception, which would bypass the service worker. Opened twice with the server
+   up, so the worker is installed and in charge and the reader's files have passed through it, then the
+   server is shut down: from there nothing can come off the network, and the app has to open and read from
+   what the phone kept. */
+const off = await browser.newPage();
+await off.setViewport({ width: 430, height: 900, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await off.goto(`${BASE}/#k=${gh.token}`, { waitUntil: 'networkidle0' });
+await off.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+await off.reload({ waitUntil: 'networkidle0' });
+const kept = await off.waitForFunction(async () => {
+  if (!navigator.serviceWorker.controller) return false;
+  const names = (await (await caches.open('yarvo-receipts-v1')).keys()).map((r) => r.url);
+  return names.some((u) => /tesseract-core/.test(u)) && names.some((u) => /eng\.traineddata/.test(u));
+}, { timeout: 90000, polling: 1000 }).then(() => true).catch(() => false);
+ok('offline: the service worker is in charge and has kept the reader', kept);
+stop();
+await new Promise((r) => setTimeout(r, 800));
+const opened = await off.reload({ waitUntil: 'load', timeout: 20000 }).then(() => true).catch(() => false);
+ok('offline: the page opens with no network', opened && await off.$eval('#stage-capture', (el) => !el.hidden).catch(() => false));
+await feed(off, '6001-0001');
+const offRead = await off.evaluate(() => ({ review: !document.getElementById('stage-review').hidden,
+  supplier: document.getElementById('f-supplier').value, total: document.getElementById('f-total').value }));
+ok('offline: a receipt is read with no network', offRead.review && offRead.supplier === 'Bunnings Warehouse' && offRead.total === '184.20',
+   JSON.stringify(offRead));
+await off.close();
 
 await page.screenshot({ path: `${SHOT}/live-capture.png`, fullPage: true });
 

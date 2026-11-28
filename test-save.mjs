@@ -346,6 +346,33 @@ const record = () => { pull(); return py([path.join(here, 'record.py'), DIR]); }
   report(vendorOk
     ? `vendor: ok, vendors ${vendors.join(' and ')}, ${byVendor.length - 1} rows read and linked as <vendor>/<receipt>, the old flat folder read too, index.json ${index.length} entries`
     : `vendor: FAIL vendors ${JSON.stringify(vendors)}, rows ${JSON.stringify(byVendor)}, index ${index.length}, record ${flatRun.stdout}${flatRun.stderr}`, vendorOk);
+
+  // What the phone read beside what was sent, from 2026-11-28: column S lists the fields a person corrected,
+  // "none" when they changed nothing, and stays blank on receipts filed before anything was read.
+  const fixedUp = { ...second, supplier: 'Corrected Supply', reference: 'COR-1', date: '2026-09-14', total: '22.00', gst: '2.00' };
+  await fileReceipt(githubIO({ repo: gh.repo, token: gh.token, fetch: gh.fetch }),
+    { receipt: fixedUp, image: { dataUrl: bw, mediaType: 'image/jpeg' }, photos: { colour, bw },
+      read: { ...fixedUp, total: 2.2, gst: 2, store: 'SOMEWHERE', items: 0 } }, { retryDelay: 0 });
+  await fileReceipt(githubIO({ repo: gh.repo, token: gh.token, fetch: gh.fetch }),
+    { receipt: { ...fixedUp, reference: 'COR-2', supplier: 'Untouched Supply' }, image: { dataUrl: bw, mediaType: 'image/jpeg' }, photos: { colour, bw },
+      read: { ...fixedUp, reference: 'COR-2', supplier: 'Untouched Supply', total: 22, gst: 2, items: 0 } }, { retryDelay: 0 });
+  pull();
+  mkdirSync(flat, { recursive: true });
+  writeFileSync(path.join(flat, 'details.json'), JSON.stringify({ ...details, ref: 'R-260901-0600', supplier: 'Old Flat Supplier', reference: 'OLD-1', items: [] }));
+  const corrRun = py([path.join(here, 'record.py'), DIR]);
+  const corrSeen = py(['-c', [
+    'import sys, json',
+    'from openpyxl import load_workbook',
+    'l = load_workbook(sys.argv[1])["Transactions Log"]',
+    'print(json.dumps({"head": l["S1"].value, "rows": {l.cell(row=r, column=3).value: l.cell(row=r, column=19).value for r in range(2, l.max_row + 1)}}))',
+  ].join('\n'), path.join(DIR, 'transactions.xlsx')]);
+  let corr = {};
+  try { corr = JSON.parse(corrSeen.stdout.trim()); } catch { corr = { error: corrSeen.stderr || corrRun.stdout }; }
+  const corrOk = corr.head === 'Corrected' && corr.rows?.['Corrected Supply'] === 'store, total'
+    && corr.rows?.['Untouched Supply'] === 'none' && corr.rows?.['Old Flat Supplier'] === null;
+  report(corrOk
+    ? 'corrected: ok, column S lists "store, total" where a person fixed them, "none" where they changed nothing, blank before reading was recorded'
+    : `corrected: FAIL ${JSON.stringify(corr)}`, corrOk);
 }
 
 console.log(bad ? `test-save: FAILED ${bad}` : 'test-save: ok');

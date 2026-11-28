@@ -109,6 +109,22 @@ ok('deleted on GitHub and sent again, it gets its reference back', again.ref ===
 const pdf = await fileReceipt(io(), { receipt: { ...food, reference: 'PDF-1' }, image: { dataUrl: `data:application/pdf;base64,${Buffer.from('%PDF-1.4').toString('base64')}`, mediaType: 'application/pdf' } }, { now: NOW });
 ok('a PDF is filed as receipt.pdf', gh.files().get(`captures/${pdf.folder}/receipt.pdf`)?.toString() === '%PDF-1.4', pdf.folder);
 
+/* What the reader read, filed beside what was sent: the phone read the store and the total wrong and a
+   person fixed them. The card the docket was paid with is never filed. */
+{
+  const read = { supplier: 'Hungry Jack\'s', store: 'MT UR', abn: '25008747073', date: '2026-09-11', time: '13:58',
+                 reference: 'RD-1', total: 4.35, gst: 4.35, items: 0, card: '1234' };
+  const r = await fileReceipt(io(), { ...payload({ ...food, reference: 'RD-1', store: 'Mt Gravatt' }), read }, { now: NOW });
+  const d = JSON.parse(gh.files().get(`captures/${r.folder}/details.json`));
+  ok('read: details.json keeps what was read and names the corrected fields',
+     d.read?.store === 'MT UR' && d.read?.total === 4.35 && JSON.stringify(d.corrected) === JSON.stringify(['store', 'total']),
+     JSON.stringify({ read: d.read, corrected: d.corrected }));
+  ok('read: the card is not filed', !JSON.stringify(d).includes('1234'));
+  const plain = await fileReceipt(io(), payload({ ...food, reference: 'RD-2' }), { now: NOW });
+  const p = JSON.parse(gh.files().get(`captures/${plain.folder}/details.json`));
+  ok('read: a receipt with nothing read, a PDF or typed in, carries no read and no corrected', !('read' in p) && !('corrected' in p));
+}
+
 /* Two phones at once. The second phone reads the repo, then the first files before it commits: GitHub refuses
    the second's ref update as not a fast forward, and it plans again on the newer copy. */
 const race = fakeGitHub();
@@ -153,7 +169,8 @@ ok('record.py rebuilds index.json byte for byte as the phone wrote it', rec.stat
 rmSync(path.join(DUMP, 'captures', 'Bunnings Warehouse'), { recursive: true, force: true });
 spawnSync('python', [path.join(here, 'record.py'), DUMP], { encoding: 'utf8' });
 const afterDelete = JSON.parse(readFileSync(path.join(DUMP, 'index.json'), 'utf8'));
-ok('and drops the receipts whose folder was deleted', afterDelete.length === 1 && afterDelete.every((e) => !e.folder.startsWith('Bunnings')),
+// Left: the PDF and the two receipts the read: checks filed, all Hungry Jack's.
+ok('and drops the receipts whose folder was deleted', afterDelete.length === 3 && afterDelete.every((e) => !e.folder.startsWith('Bunnings')),
    JSON.stringify(afterDelete.map((e) => e.folder)));
 
 console.log(bad ? `test-file: FAILED ${bad} of ${n}` : `test-file: ok, ${n} checks`);

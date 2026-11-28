@@ -92,11 +92,37 @@ export function duplicateOf(index, r) {
     && (squash(d.abn) && squash(r.abn) ? squash(d.abn) === squash(r.abn) : squash(d.supplier) === squash(r.supplier))) ?? null;
 }
 
+/* A receipt that can never be filed as it stands, whatever the signal: the phone stops holding it and says
+   why, rather than retrying it for ever. Every other failure is worth another try. */
+const invalid = (message) => Object.assign(new Error(message), { invalid: true });
+
+/* What the reader made of the docket, beside what was sent, so each receipt shows which fields a person
+   had to correct. The card is left out: it stays on the phone. Items are compared by count. */
+const READ_FIELDS = ['supplier', 'store', 'abn', 'date', 'time', 'reference', 'total', 'gst'];
+
+function readBack(read) {
+  if (!read || typeof read !== 'object') return null;
+  const out = {};
+  for (const f of READ_FIELDS) out[f] = ['total', 'gst'].includes(f) ? Number(read[f]) || 0 : String(read[f] ?? '').trim().slice(0, 120);
+  out.items = Number.isInteger(read.items) && read.items >= 0 ? read.items : 0;
+  return out;
+}
+
+function corrections(read, filed) {
+  if (!read) return null;
+  const same = (f) => (['total', 'gst'].includes(f)
+    ? Math.abs(Number(read[f]) - Number(filed[f])) < 0.005
+    : String(read[f]).replace(/\s/g, '').toLowerCase() === String(filed[f] ?? '').replace(/\s/g, '').toLowerCase());
+  const changed = READ_FIELDS.filter((f) => !same(f));
+  if (read.items !== (filed.items?.length ?? 0)) changed.push('items');
+  return changed;
+}
+
 const dataUrlBase64 = (dataUrl, types) => {
   const m = /^data:([a-z]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/i.exec(dataUrl ?? '');
   if (!m || !types.includes(m[1].toLowerCase())) return null;
   const data = m[2].replace(/\s/g, '');
-  if (data.length * 3 / 4 > MAX_FILE) throw new Error(`A photo of ${(data.length * 3 / 4 / 1048576).toFixed(1)} MB is over the 10 MB limit.`);
+  if (data.length * 3 / 4 > MAX_FILE) throw invalid(`A photo of ${(data.length * 3 / 4 / 1048576).toFixed(1)} MB is over the 10 MB limit.`);
   return data;
 };
 
@@ -122,7 +148,7 @@ export function existing(paths, index) {
 export function planFiling({ paths, index }, payload, now = new Date()) {
   const r = clean(payload?.receipt);
   const { ok, errors } = validateSubmission(r);
-  if (!ok) throw new Error(errors.join(' '));
+  if (!ok) throw invalid(errors.join(' '));
 
   const have = existing(paths, index);
   const dup = duplicateOf(have.index, r);
@@ -140,7 +166,7 @@ export function planFiling({ paths, index }, payload, now = new Date()) {
   const colour = dataUrlBase64(payload?.photos?.colour, images);
   const bw = dataUrlBase64(payload?.photos?.bw, images) ?? dataUrlBase64(payload?.image?.dataUrl, images);
   const pdf = dataUrlBase64(payload?.image?.dataUrl, ['application/pdf']);
-  if (!colour && !bw && !pdf) throw new Error('The receipt has no photo or PDF attached, so there is nothing to file.');
+  if (!colour && !bw && !pdf) throw invalid('The receipt has no photo or PDF attached, so there is nothing to file.');
 
   const details = {
     ref, supplier: r.supplier, store: r.store, abn: r.abn, date: r.date, time: r.time, reference: r.reference,
@@ -149,6 +175,8 @@ export function planFiling({ paths, index }, payload, now = new Date()) {
     note: r.note, items: r.items, sentAt: now.toISOString(),
     photos: { colour: colour ? 'colour.jpg' : null, bw: bw ? 'bw.jpg' : null, ...(pdf ? { pdf: 'receipt.pdf' } : {}) },
   };
+  const read = readBack(payload?.read);
+  if (read) { details.read = read; details.corrected = corrections(read, details); }
   const entry = { folder, ref, supplier: r.supplier, abn: r.abn, reference: r.reference, store: r.store ?? '' };
   // The same shape and order record.py writes, so its rebuild in the Action is a no-op when nothing was deleted.
   const index_ = [...have.index, entry].sort((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : a.folder < b.folder ? -1 : 1));
