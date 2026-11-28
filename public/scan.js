@@ -70,11 +70,21 @@ const CLOSE_RADIUS = 2;
 const EDGE_STEP = 12;
 const EDGE_CLOSE = 3;
 
+/* A glossy table under an overhead light shines, and the shine fades out over many pixels where paper
+   stops in one or two. Seen across RAMP_REACH pixels each way, an edge of the paper (blurred to three
+   pixels) changes about 1.5 times what it does across one; a ramp of shine changes RAMP_REACH times as
+   much. Anything past RAMP is a ramp and is not a wall, so the shine cannot close the paper off. */
+const RAMP_REACH = 4;
+const RAMP = 2.5;
+
 /* When both passes find something, the brightness quad is the precise one: on the 13 bench
    scenes it lands within 13 px of the truth where the edge box lands 21 to 169 px out, and
    its area is 0.66 to 0.94 of the box's. A brightness quad more than half as large again as
    the edge box has taken bench with the paper, as it did at 2.5 times on the white bench. */
 const SPILL = 1.5;
+
+/* A brightness corner this many working pixels outside the edge box has run along shine. */
+const OUTSIDE = 8;
 
 /* The crop is taken a touch outside the corners. The detector sits on the paper's edge
    to within a pixel or two of the working frame, which is five or six of the original,
@@ -102,7 +112,7 @@ export function detectQuad(image, options = {}) {
   // The edge pass reads the blurred frame, so it goes before flatten() rewrites it.
   const edged = edgeBox(small);
   const bright = brightQuad(small, options.shadowWindow ?? SHADOW_WINDOW);
-  const pick = bright && edged ? (bright.area > SPILL * edged.area ? edged : bright) : bright ?? edged;
+  const pick = bright && edged ? (spilled(bright, edged) ? edged : bright) : bright ?? edged;
   if (!pick) {
     options.why?.(refusal(small));
     return null;
@@ -115,6 +125,20 @@ export function detectQuad(image, options = {}) {
     y: clamp((y + 0.5) * small.sy, 0, image.height),
   }));
   return { corners: out, area: pick.area, coverage: pick.coverage };
+}
+
+/* Whether the brightness quad took bench with the paper: much larger than the edge box, or a corner
+   well outside it. The second is shine on a glossy table lying against one side of the paper, which
+   pulls one corner out along it while the area grows by only a sixth. */
+function spilled(bright, edged) {
+  if (bright.area > SPILL * edged.area) return true;
+  const q = edged.corners;
+  const turn = Math.sign(shoelace(q)) || 1;
+  return bright.corners.some((p) => q.some((a, i) => {
+    const b = q[(i + 1) % 4];
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    return -turn * ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) / len > OUTSIDE;
+  }));
 }
 
 /* The paper as the brightest large thing in the frame. */
@@ -140,11 +164,15 @@ function brightQuad(small, shadowWindow) {
 function edgeBox(small) {
   const { gray, w, h } = small;
   const step = new Float32Array(w * h);
-  for (let y = 1; y < h - 1; y++) {
-    for (let x = 1; x < w - 1; x++) {
+  const R = RAMP_REACH, R2 = R * w;
+  for (let y = R; y < h - R; y++) {
+    for (let x = R; x < w - R; x++) {
       const i = y * w + x;
       const gx = gray[i + 1] - gray[i - 1], gy = gray[i + w] - gray[i - w];
-      step[i] = gx * gx + gy * gy;
+      const s = gx * gx + gy * gy;
+      if (s < EDGE_STEP * EDGE_STEP) continue;
+      const wx = gray[i + R] - gray[i - R], wy = gray[i + R2] - gray[i - R2];
+      if (wx * wx + wy * wy <= RAMP * RAMP * s) step[i] = s;
     }
   }
   const walls = mask({ gray: step, w, h }, EDGE_STEP * EDGE_STEP, EDGE_CLOSE).on;

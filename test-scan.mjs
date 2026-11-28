@@ -317,6 +317,38 @@ function paleBench(quad, { paper = true } = {}) {
      detectQuad(paleBench(truth, { paper: false })) === null);
 }
 
+/* ---------------------------------------------------------------- glossy tables
+   The user's report of 2026-11-28: the finder struggles on a glossy surface under an overhead light. No
+   field frame of it is filed yet, so these are built: a dark glossy table, the paper on it, and the
+   light's reflection, as a soft shine (which fades over many pixels) or as a hard image of the fitting. */
+{
+  const glossy = (truth, shine) => image(360, 480, (x, y) => {
+    const g = ((x * 7 + y * 13) % 11) - 5;
+    const on = inside(truth, x, y);
+    let v = on ? (y % 9 < 2 && x % 23 > 3 ? 55 : 215 + g) : 60 + g * 2;
+    for (const s of shine) {
+      if (s.box) { if (!on && inside(s.box, x, y)) v = 255; continue; }
+      v += (255 - v) * Math.min(1, s.gain * Math.exp(-(((x - s.x) / s.rx) ** 2 + ((y - s.y) / s.ry) ** 2)));
+    }
+    return v;
+  });
+  const truth = rect(90, 80, 180, 320);
+  const cases = {
+    'a wide shine above the paper': [{ x: 180, y: 20, rx: 200, ry: 60, gain: 1.6 }],
+    'a broad shine along one side of the paper': [{ x: 300, y: 300, rx: 120, ry: 110, gain: 1.2 }],
+    'a small shine beside it': [{ x: 320, y: 100, rx: 25, ry: 20, gain: 1.6 }],
+    'a shine on the paper itself': [{ x: 180, y: 240, rx: 50, ry: 40, gain: 1.6 }],
+    'a tube light reflected across the table': [{ box: rect(0, 200, 360, 25) }],
+    'a downlight reflected against its side': [{ box: rect(270, 150, 50, 50) }],
+  };
+  for (const [what, shine] of Object.entries(cases)) {
+    const got = detectQuad(glossy(truth, shine));
+    // Within 2% of the frame's long edge, the tolerance the bench scores to.
+    ok(`glossy: ${what}, the paper is found to within 2%`, got !== null && error(got.corners, truth) < 0.02 * 480,
+       got ? `off by ${error(got.corners, truth).toFixed(1)} px` : 'not found');
+  }
+}
+
 /* ---------------------------------------------------------------- the hold
    On a white bench the phone's detector found a docket that never moved on 1 frame of 8, so
    a hold that restarted on every refusal could not reach the six readings the shutter waits
