@@ -350,7 +350,7 @@ ok('queue: both filed when signal returns, nothing left waiting',
    `${gh.commitCount() - commitsBefore} commits, banner "${afterSignal}"`);
 const queued = [...gh.files()].filter(([p]) => p.endsWith('details.json')).map(([, b]) => JSON.parse(b)).filter((d) => /5001/.test(d.reference));
 ok('queue: each filed receipt carries what the reader read, and no card digits',
-   queued.length === 2 && queued.every((d) => d.read && Array.isArray(d.corrected) && !JSON.stringify(d).includes('4321')),
+   queued.length === 2 && queued.every((d) => d.read && 'payment' in d.read && 'purchasedBy' in d.read && Array.isArray(d.corrected) && !JSON.stringify(d).includes('4321')),
    JSON.stringify(queued.map((d) => ({ ref: d.reference, corrected: d.corrected }))));
 void filedNow;
 await page.click('#again').catch(() => {});

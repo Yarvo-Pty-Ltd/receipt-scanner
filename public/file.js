@@ -99,12 +99,16 @@ const invalid = (message) => Object.assign(new Error(message), { invalid: true }
 /* What the reader made of the docket, beside what was sent, so each receipt shows which fields a person
    had to correct. The card is left out: it stays on the phone. Items are compared by count. */
 const READ_FIELDS = ['supplier', 'store', 'abn', 'date', 'time', 'reference', 'total', 'gst'];
+/* What the phone filled in by itself besides the docket: the card it learned and the name it remembered.
+   Compared only when the page sent them, so a receipt queued before 2026-11-28 does not show them changed. */
+const FILLED_FIELDS = ['payment', 'purchasedBy'];
 
 function readBack(read) {
   if (!read || typeof read !== 'object') return null;
   const out = {};
   for (const f of READ_FIELDS) out[f] = ['total', 'gst'].includes(f) ? Number(read[f]) || 0 : String(read[f] ?? '').trim().slice(0, 120);
   out.items = Number.isInteger(read.items) && read.items >= 0 ? read.items : 0;
+  for (const f of FILLED_FIELDS) if (f in read) out[f] = String(read[f] ?? '').trim().slice(0, 120);
   return out;
 }
 
@@ -113,7 +117,7 @@ function corrections(read, filed) {
   const same = (f) => (['total', 'gst'].includes(f)
     ? Math.abs(Number(read[f]) - Number(filed[f])) < 0.005
     : String(read[f]).replace(/\s/g, '').toLowerCase() === String(filed[f] ?? '').replace(/\s/g, '').toLowerCase());
-  const changed = READ_FIELDS.filter((f) => !same(f));
+  const changed = [...READ_FIELDS, ...FILLED_FIELDS.filter((f) => f in read)].filter((f) => !same(f));
   if (read.items !== (filed.items?.length ?? 0)) changed.push('items');
   return changed;
 }

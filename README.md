@@ -508,8 +508,11 @@ by category, by payment, by month of receipt date) and left alone after that; By
 foot and the three payment card names are rewritten each run. Sent by, Receipt time, Store and
 Internal reference came after the first Dashboard and sit at the end of the log, columns O, P, Q and
 R, so its formulas on columns B to N kept their place. Column S, Corrected, lists the fields a person
-changed from what the phone read (`store, total`), `none` when they changed nothing, and is blank for a
-PDF or a receipt filed before 2026-11-28. `details.json` keeps the reading itself under `read`. Column E, the reference printed on the docket, is headed
+typed in or changed from what the phone filled in (`store, total, payment`), `none` when they changed
+nothing, and is blank for a receipt filed before 2026-11-28. What the phone filled in counts the card it
+learned (`payment`) and the name it remembered (`purchasedBy`) as well as the reading, and a PDF or a
+failed read counts as a blank reading, so every field typed is named. `details.json` keeps what the phone
+filled in under `read`. Nothing about this shows on the phone. Column E, the reference printed on the docket, is headed
 External reference. The Items tab holds a row per item line, with the
 receipt's date, supplier, store, external reference and job beside the code, description, quantity,
 unit price, line total, the item's category, its GST share, the docket's category and the internal

@@ -475,8 +475,11 @@ function showItems(list) {
 
 function toReview(read, problem) {
   const r = read || {};
-  lastRead = read && !problem ? { supplier: r.supplier, store: r.store, abn: r.abn, date: r.date, time: r.time,
-                                  reference: r.reference, total: r.total, gst: r.gst, items: (r.items ?? []).length } : null;
+  // Nothing read (a PDF, a failed read) is filed as a blank reading, so every field typed in is named.
+  const seen = read && !problem ? r : {};
+  lastRead = { supplier: seen.supplier ?? '', store: seen.store ?? '', abn: seen.abn ?? '', date: seen.date ?? '',
+               time: seen.time ?? '', reference: seen.reference ?? '', total: seen.total ?? 0, gst: seen.gst ?? 0,
+               items: (seen.items ?? []).length };
   lastCard = r.card || '';
   const paidBy = lastCard ? store.get(CARDS, {})[lastCard] : '';
   $('f-supplier').value = r.supplier ?? '';
@@ -518,6 +521,9 @@ function toReview(read, problem) {
       if (check.level !== 'ok' && r.total && !(check.level === 'note' && r.corroborated)) notes.push(check.message);
     }
   }
+  // What the phone filled in by itself, the learned card and the remembered name, so a change to either is named too.
+  lastRead.payment = $('f-payment').value;
+  lastRead.purchasedBy = $('f-by').value.trim();
   const unique = [...new Set(notes)];
   sayList($('read-msg'), unique.length === 1 ? '' : 'Before you send:', unique, problem ? 'bad' : 'note');
   if (unique.length === 1) $('read-msg').textContent = unique[0];

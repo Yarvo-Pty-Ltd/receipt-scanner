@@ -123,6 +123,17 @@ ok('a PDF is filed as receipt.pdf', gh.files().get(`captures/${pdf.folder}/recei
   const plain = await fileReceipt(io(), payload({ ...food, reference: 'RD-2' }), { now: NOW });
   const p = JSON.parse(gh.files().get(`captures/${plain.folder}/details.json`));
   ok('read: a receipt with nothing read, a PDF or typed in, carries no read and no corrected', !('read' in p) && !('corrected' in p));
+  // From 2026-11-28 the page also sends what it filled in by itself, and a blank reading when it read nothing.
+  const filled = { ...read, store: '', reference: 'RD-3', total: 47.85, payment: 'PowerPass Card', purchasedBy: 'Sam Crew' };
+  const f = await fileReceipt(io(), { ...payload({ ...food, reference: 'RD-3' }), read: filled }, { now: NOW });
+  const fd = JSON.parse(gh.files().get(`captures/${f.folder}/details.json`));
+  ok('read: a learned card changed by hand is named, a remembered name kept is not',
+     JSON.stringify(fd.corrected) === JSON.stringify(['payment']) && fd.read.payment === 'PowerPass Card', JSON.stringify(fd.corrected));
+  const blank = { supplier: '', store: '', abn: '', date: '', time: '', reference: '', total: 0, gst: 0, items: 0, payment: '', purchasedBy: 'Sam Crew' };
+  const t = await fileReceipt(io(), { ...payload({ ...food, reference: 'RD-4' }), read: blank }, { now: NOW });
+  const td = JSON.parse(gh.files().get(`captures/${t.folder}/details.json`));
+  ok('read: a receipt typed in with nothing read names every field typed',
+     JSON.stringify(td.corrected) === JSON.stringify(['supplier', 'abn', 'date', 'time', 'reference', 'total', 'gst', 'payment']), JSON.stringify(td.corrected));
 }
 
 /* How the camera scan went. A scan whose corner a person moved files its frame, to replay against the next
