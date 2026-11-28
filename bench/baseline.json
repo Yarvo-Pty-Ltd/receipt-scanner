@@ -19,5 +19,6 @@
     "crumpled": 6,
     "a4-portrait": 6,
     "a4-landscape": 6
-  }
+  },
+  "means": "what the reader scores WITHOUT the ink touch-up. It is the reference the touch-up has to beat, and the regression guard for parser work."
 }

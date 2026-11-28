@@ -230,6 +230,7 @@ if (process.argv.includes('--write-baseline')) {
     recorded: new Date().toISOString().slice(0, 10),
     receipts: Object.keys(results).length,
     correct: totalCorrect, total: totalFields, perReceipt,
+    means: 'what the reader scores WITHOUT the ink touch-up. It is the reference the touch-up has to beat, and the regression guard for parser work.',
   }, null, 2) + '\n');
   console.log(`${summary}\nbaseline written to bench/baseline.json`);
 } else if (process.argv.includes('--against-baseline')) {
