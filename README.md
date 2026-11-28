@@ -47,6 +47,7 @@ so there is no API key and no per-receipt cost.
     bench/                     thirteen awkward receipts, each with a declared truth
     bench/photograph.mjs       puts one of them on a bench, at an angle, under a light
     bench/scan.mjs             scores the corner finder against where the paper was placed
+    bench/field.mjs            replays every camera frame filed from the field against the finder
     bench/real/                8 iPhone frames of a docket on a white bench, at detector size
     fake-github.mjs            the slice of GitHub's API github.js uses, in memory
     test-file.mjs              filing through the fake GitHub, 43 checks
@@ -90,6 +91,34 @@ Where the browser will not open a camera, which is an insecure origin, a machine
 camera, or a permission already refused, the page falls back to the file capture card it
 had before with the reason on screen. The picker and drag and drop are untouched either
 way.
+
+### Saying what is wrong
+
+From 2026-11-28 the finder says why it took nothing from a frame, and the hint names the fix: the paper
+runs off the top and bottom (a long docket: move back until both ends show), off one side (centre it),
+too far away, too dark, or something lying on it. Before, every refusal waited two seconds and then said
+to find a darker surface, which is the wrong advice for a long docket running off the picture.
+
+A docket fires the shutter by itself when it fills a fifth of the frame, or when it is 600 px or more
+across its short side on the full frame (`MIN_ACROSS`). Pixels across the paper are what make print
+readable: the Bunnings docket read nothing cut out 291 px across and read whole at 810. A long Coles
+docket filmed end to end in a 3024x4032 frame is under a fifth of the frame and still about 700 px
+across, so it fires on the second rule. A docket too long to get that many pixels across is told to
+tap the shutter.
+
+### Learning from the field
+
+Each scanned receipt files how the scan went, under `scan` in `details.json`: whether the shutter fired
+by itself, how long it took, where the finder put the corners and where a person left them, as fractions
+of the frame, and why the finder found nothing if it did not. When the finder needed help (nothing
+found, the shutter pressed, or a corner moved more than 2% of the frame) the camera frame itself is
+filed as `frame.jpg`, at 1200 px. The workbook's Scan column (T) reads `auto`, `auto, corners moved 4%`
+or `shutter button, nothing found (dark)`.
+
+`node bench/field.mjs` runs the finder over every `frame.jpg` in `receipts/` (git pull first) and
+scores it against the corners a person left. That is the test set for the next change to the finder:
+the 13 bench scenes and 8 white-bench frames are what it was tuned on, and they are not where the crew
+scans.
 
 ### Finding the paper
 

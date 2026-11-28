@@ -118,6 +118,19 @@ function corrections(read, filed) {
   return changed;
 }
 
+/* How the camera scan went, as the page reports it, kept to the fields the finder's tuning needs and to
+   numbers in range: this came off a phone. Corners are fractions of the frame. */
+function scanBack(scan) {
+  if (!scan || typeof scan !== 'object') return null;
+  const frac = (v) => (Number.isFinite(Number(v)) ? Math.min(1, Math.max(0, Math.round(Number(v) * 1e4) / 1e4)) : 0);
+  const quad = (q) => (Array.isArray(q) && q.length === 4 ? q.map((p) => ({ x: frac(p?.x), y: frac(p?.y) })) : null);
+  const why = scan.why && typeof scan.why === 'object' ? { why: String(scan.why.why ?? '').slice(0, 12),
+    ...(Array.isArray(scan.why.sides) ? { sides: scan.why.sides.map((x) => String(x).slice(0, 6)).slice(0, 4) } : {}) } : null;
+  return { auto: scan.auto === true, ms: Math.max(0, Math.min(6e5, Math.round(Number(scan.ms) || 0))), found: quad(scan.found),
+           corners: quad(scan.corners), moved: scan.moved === null || scan.moved === undefined ? null : frac(scan.moved), why,
+           frame: Array.isArray(scan.frame) ? scan.frame.slice(0, 2).map((v) => Math.max(0, Math.round(Number(v) || 0))) : null };
+}
+
 const dataUrlBase64 = (dataUrl, types) => {
   const m = /^data:([a-z]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/i.exec(dataUrl ?? '');
   if (!m || !types.includes(m[1].toLowerCase())) return null;
@@ -166,6 +179,8 @@ export function planFiling({ paths, index }, payload, now = new Date()) {
   const colour = dataUrlBase64(payload?.photos?.colour, images);
   const bw = dataUrlBase64(payload?.photos?.bw, images) ?? dataUrlBase64(payload?.image?.dataUrl, images);
   const pdf = dataUrlBase64(payload?.image?.dataUrl, ['application/pdf']);
+  // The camera frame the finder needed help with, kept to replay against the next version of the finder.
+  const frame = dataUrlBase64(payload?.photos?.frame, ['image/jpeg']);
   if (!colour && !bw && !pdf) throw invalid('The receipt has no photo or PDF attached, so there is nothing to file.');
 
   const details = {
@@ -173,8 +188,11 @@ export function planFiling({ paths, index }, payload, now = new Date()) {
     total: Number(r.total), gst: Number(r.gst), category: r.category, payment: r.payment, job: r.job,
     purchasedBy: r.purchasedBy, sentBy: r.otherSender && r.sentBy ? r.sentBy : r.purchasedBy,
     note: r.note, items: r.items, sentAt: now.toISOString(),
-    photos: { colour: colour ? 'colour.jpg' : null, bw: bw ? 'bw.jpg' : null, ...(pdf ? { pdf: 'receipt.pdf' } : {}) },
+    photos: { colour: colour ? 'colour.jpg' : null, bw: bw ? 'bw.jpg' : null, ...(pdf ? { pdf: 'receipt.pdf' } : {}),
+              ...(frame ? { frame: 'frame.jpg' } : {}) },
   };
+  const scan = scanBack(payload?.scan);
+  if (scan) details.scan = scan;
   const read = readBack(payload?.read);
   if (read) { details.read = read; details.corrected = corrections(read, details); }
   const entry = { folder, ref, supplier: r.supplier, abn: r.abn, reference: r.reference, store: r.store ?? '' };
@@ -183,6 +201,7 @@ export function planFiling({ paths, index }, payload, now = new Date()) {
 
   const files = [
     colour && { path: `${dir}/colour.jpg`, base64: colour },
+    frame && { path: `${dir}/frame.jpg`, base64: frame },
     bw && { path: `${dir}/bw.jpg`, base64: bw },
     pdf && { path: `${dir}/receipt.pdf`, base64: pdf },
     { path: `${dir}/details.json`, text: `${JSON.stringify(details, null, 2)}\n` },

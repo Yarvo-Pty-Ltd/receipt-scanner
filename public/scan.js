@@ -95,11 +95,18 @@ export function detectQuad(image, options = {}) {
   if (!small) return null;
 
   blur(small);
+  small.refused = [];
+  let lit = 0;
+  for (const v of small.gray) lit += v;
+  small.mean = lit / small.gray.length;
   // The edge pass reads the blurred frame, so it goes before flatten() rewrites it.
   const edged = edgeBox(small);
   const bright = brightQuad(small, options.shadowWindow ?? SHADOW_WINDOW);
   const pick = bright && edged ? (bright.area > SPILL * edged.area ? edged : bright) : bright ?? edged;
-  if (!pick) return null;
+  if (!pick) {
+    options.why?.(refusal(small));
+    return null;
+  }
 
   // Back to the input's own pixels. A working pixel covers a block of the original, and
   // its centre is the honest position of that block.
@@ -114,7 +121,7 @@ export function detectQuad(image, options = {}) {
 function brightQuad(small, shadowWindow) {
   flatten(small, shadowWindow);
   const cut = split(small);
-  if (!cut) return null;
+  if (!cut) { small.refused.push({ why: 'faint' }); return null; }
 
   const region = largestBright(mask(small, cut, CLOSE_RADIUS));
   if (!region) return null;
@@ -167,15 +174,36 @@ function edgeBox(small) {
   return corners && accept(corners, region.count, small);
 }
 
-/* The refusals both passes share. */
+/* The refusals both passes share. Each one is noted on `small`, so a frame with nothing accepted can
+   still say what was wrong with what it saw. */
 function accept(corners, count, small) {
   const area = Math.abs(shoelace(corners));
   const frame = small.w * small.h;
   const coverage = area > 0 ? count / area : 0;
-  if (area / frame < MIN_AREA || area / frame > MAX_AREA) return null;
-  if (coverage < MIN_COVERAGE) return null;
-  if (offFrame(corners, small.w, small.h)) return null;
+  const no = (reason) => { small.refused.push(reason); return null; };
+  const sides = offFrame(corners, small.w, small.h);
+  // Off the edge first: a long docket running off the top and bottom is also often too big.
+  if (sides.length) return no({ why: 'off', sides });
+  if (area / frame < MIN_AREA) return no({ why: 'small' });
+  if (area / frame > MAX_AREA) return no({ why: 'big' });
+  if (coverage < MIN_COVERAGE) return no({ why: 'patchy' });
   return { corners, area: area / frame, coverage };
+}
+
+/* Darker than this on average, the frame is too dim to tell paper from bench: a car footwell at dusk,
+   a hand over the lens. */
+const DARK = 50;
+
+/* Why nothing was taken from a frame, the most useful reason first: what to do about paper the finder
+   saw beats what to do about paper it did not. { why: 'off', sides }, 'big', 'small', 'patchy', 'dark',
+   'faint', or 'none'. */
+function refusal(small) {
+  const seen = small.refused;
+  const off = seen.filter((r) => r.why === 'off');
+  if (off.length) return { why: 'off', sides: [...new Set(off.flatMap((r) => r.sides))].sort() };
+  for (const why of ['big', 'small', 'patchy']) if (seen.some((r) => r.why === why)) return { why };
+  if (small.mean < DARK) return { why: 'dark' };
+  return { why: seen.some((r) => r.why === 'faint') ? 'faint' : 'none' };
 }
 
 /* Box-average down until the long edge is the working size. Averaging rather than
@@ -495,14 +523,16 @@ function clockwise(points) {
   return quad;
 }
 
-/* True when any side of the quad runs along the edge of the picture. */
+/* The edges of the picture a side of the quad runs along: 'left', 'top', 'right', 'bottom'. Empty
+   when the paper is wholly in view. */
 function offFrame(quad, w, h) {
-  const borders = [(p) => p.x, (p) => p.y, (p) => w - 1 - p.x, (p) => h - 1 - p.y];
+  const borders = { left: (p) => p.x, top: (p) => p.y, right: (p) => w - 1 - p.x, bottom: (p) => h - 1 - p.y };
+  const sides = new Set();
   for (let i = 0; i < 4; i++) {
     const a = quad[i], b = quad[(i + 1) % 4];
-    if (borders.some((to) => to(a) <= EDGE_MARGIN && to(b) <= EDGE_MARGIN)) return true;
+    for (const [side, to] of Object.entries(borders)) if (to(a) <= EDGE_MARGIN && to(b) <= EDGE_MARGIN) sides.add(side);
   }
-  return false;
+  return [...sides];
 }
 
 const shoelace = (q) => (q[0].x * q[1].y - q[1].x * q[0].y + q[1].x * q[2].y - q[2].x * q[1].y
@@ -641,6 +671,27 @@ const DETECT_INTERVAL = 100;
    allowed. */
 const MIN_AUTO_AREA = 0.2;
 
+/* Or this many pixels across the docket's short side, on the full frame. What makes print readable is
+   pixels across the paper, not its share of the picture: the Bunnings docket read nothing cut out 291 px
+   across and read whole at 810. A long Coles docket filmed end to end in a 3024x4032 frame is well under
+   a fifth of the frame and still about 700 px across, so it fires on this instead. */
+export const MIN_ACROSS = 600;
+
+const side = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/* The docket's short side and its length over width, in the quad's own pixels. */
+export function shape(quad) {
+  const across = (side(quad[0], quad[1]) + side(quad[3], quad[2])) / 2;
+  const along = (side(quad[0], quad[3]) + side(quad[1], quad[2])) / 2;
+  return { across: Math.min(across, along), long: Math.max(across, along) / Math.max(1, Math.min(across, along)) };
+}
+
+/* Whether a found docket is framed well enough to fire on by itself. */
+export function framedEnough(found, quad) {
+  if (!found) return false;
+  return found.area >= MIN_AUTO_AREA || (!!quad && shape(quad).across >= MIN_ACROSS);
+}
+
 export const cameraAvailable = () =>
   typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
@@ -679,6 +730,8 @@ export async function startScan(video, overlay, { onState, onShot, onError }) {
 
   let hold = { quads: [], misses: 0 }, lastQuad = null, last = 0, frame = 0, stopped = false, shooting = false;
   let lastFound = performance.now();
+  const startedAt = performance.now();
+  let why = null;   // what the finder last said about a frame it took nothing from
 
   const loop = (now) => {
     if (stopped) return;
@@ -698,28 +751,28 @@ export async function startScan(video, overlay, { onState, onShot, onError }) {
 
     let found = null;
     try {
-      found = detectQuad(workCtx.getImageData(0, 0, w, h));
+      found = detectQuad(workCtx.getImageData(0, 0, w, h), { why: (r) => { why = r; } });
     } catch { /* the frame was not ready; the next one will be */ }
 
     const quad = found && found.corners.map((p) => ({ x: (p.x / w) * vw, y: (p.y / h) * vh }));
     lastQuad = quad ?? lastQuad;
 
     // Only a docket framed closely enough to be worth reading counts towards the hold.
-    const framed = !!found && found.area >= MIN_AUTO_AREA;
-    if (found) lastFound = now;
+    const framed = framedEnough(found, quad);
+    if (found) { lastFound = now; why = null; }
     hold = nextHold(hold, quad, framed, vw, vh);
     const progress = Math.min(1, hold.quads.length / HOLD_READINGS);
 
     // Through a forgiven miss the outline stays where it was rather than blinking off.
     const shown = quad ?? hold.quads[hold.quads.length - 1] ?? null;
     draw(overlay, video, shown, progress);
-    onState?.({ quad: shown, progress, hint: hintFor(found, hold.quads.length, now - lastFound) });
+    onState?.({ quad: shown, progress, hint: hintFor(found, hold.quads.length, now - lastFound, why, quad) });
 
-    if (hold.quads.length >= HOLD_READINGS) shoot(quad);
+    if (hold.quads.length >= HOLD_READINGS) shoot(quad, true);
   };
   frame = requestAnimationFrame(loop);
 
-  function shoot(quad) {
+  function shoot(quad, auto = false) {
     if (shooting || stopped) return;
     shooting = true;
     const vw = video.videoWidth, vh = video.videoHeight;
@@ -735,7 +788,10 @@ export async function startScan(video, overlay, { onState, onShot, onError }) {
     } catch { /* keep the live corners */ }
 
     stop();
-    onShot?.(still, corners);
+    // How the shot went, for the receipt's record: whether the shutter fired by itself, how long it took,
+    // what the finder last said if it found nothing, and the corners it put down before anyone moved them.
+    onShot?.(still, corners, { auto, ms: Math.round(performance.now() - startedAt), why: corners ? null : why,
+                               found: corners ? corners.map((p) => ({ x: p.x / vw, y: p.y / vh })) : null });
   }
 
   function stop() {
@@ -776,17 +832,36 @@ export function nextHold(hold, quad, framed, vw, vh) {
 
 /* After this long with nothing found, say what to do about it. The shutter button takes the
    photograph anyway and opens the corners for dragging, and a darker surface gives the
-   detector the brightness step a white bench does not. */
+   detector the brightness step a white bench does not. A refusal the finder can name gets its hint
+   sooner, since it says exactly what to do. */
 export const HINT_AFTER = 2000;
+export const REASON_AFTER = 700;
 
-export function hintFor(found, holding, waited = 0) {
+/* `why` is what detectQuad reported for the frame when it took nothing; `quad` the docket in frame pixels
+   when it took something. Every hint names the one thing to do. Before 2026-11-28 a docket running off
+   the top and bottom was told to find a darker surface. */
+export function hintFor(found, holding, waited = 0, why = null, quad = null) {
   if (!found) {
+    if (why?.why === 'off' && waited >= REASON_AFTER) {
+      const s = why.sides;
+      if (s.includes('top') && s.includes('bottom')) return 'The receipt is longer than the picture. Move back until both ends show';
+      if (s.includes('left') && s.includes('right')) return 'The receipt is wider than the picture. Move back a little';
+      if (s.includes('top') || s.includes('bottom')) return `The receipt runs off the ${s.includes('top') ? 'top' : 'bottom'}. Move back or centre it`;
+      return 'Part of the receipt is off the side. Centre it in the picture';
+    }
+    if (why?.why === 'big' && waited >= REASON_AFTER) return 'Too close. Move back a little';
+    if (why?.why === 'small' && waited >= REASON_AFTER) return 'Too far away. Move closer';
+    if (why?.why === 'patchy' && waited >= REASON_AFTER) return 'Lay the receipt flat with nothing on it';
+    if (why?.why === 'dark' && waited >= REASON_AFTER) return 'Too dark. Move into better light, or tap the shutter';
     return waited >= HINT_AFTER
       ? "Can't find the edges. Put the receipt on something darker, or tap the shutter"
       : 'Position the receipt in view';
   }
   if (found.area > MAX_AREA * 0.9) return 'Move back a little';
-  if (found.area < 0.2) return 'Move closer';
+  if (!framedEnough(found, quad)) {
+    // A docket too long to get closer to without running off the ends: the button is the way.
+    return quad && shape(quad).long >= 3.5 ? 'Long receipt: tap the shutter when it is all in view' : 'Move closer';
+  }
   return holding > 1 ? 'Hold steady…' : 'Receipt found';
 }
 

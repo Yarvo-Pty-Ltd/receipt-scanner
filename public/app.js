@@ -181,12 +181,12 @@ async function onFile(file) {
 
 /* Anything a canvas can draw: the bitmap decoded off a picked file, or the crop the
    scanner cut out of a photograph. Both reach the reader the same way from here. */
-async function toCapture(source, name) {
+async function toCapture(source, name, extra = {}) {
   const { original, treatments } = await prepare(source);
   // The touched-up image is what is sent, as asked. read() swaps in whichever version
   // actually read best, and the preview always shows the one that will be filed.
   capture = { dataUrl: treatments[0]?.dataUrl ?? original, original, treatments,
-              mediaType: 'image/jpeg', name };
+              mediaType: 'image/jpeg', name, ...extra };
   showPreview(capture.dataUrl);
   show('reading');
   await read();
@@ -212,7 +212,7 @@ async function openScanner() {
   show('scan');
   session = await startScan($('scan-video'), $('scan-overlay'), {
     onState: ({ hint }) => { $('scan-hint').textContent = hint; },
-    onShot: (frame, corners) => { session = null; toAdjust(frame, corners); },
+    onShot: (frame, corners, info) => { session = null; shot = info ?? null; toAdjust(frame, corners); },
     onError: (err) => {
       // Refused, or no camera on this device at all. The file capture card is still there
       // and still works, so name the reason and leave them to it.
@@ -330,7 +330,36 @@ async function useScan() {
   const canvas = document.createElement('canvas');
   canvas.width = cut.width; canvas.height = cut.height;
   canvas.getContext('2d').putImageData(new ImageData(cut.data, cut.width, cut.height), 0, 0);
-  await toCapture(canvas, 'scan.jpg');
+  await toCapture(canvas, 'scan.jpg', scanRecord());
+}
+
+/* How the scan went, filed with the receipt so the finder can be tuned on what really happens: whether
+   the shutter fired by itself, how long it took, where the finder put the corners and where a person
+   moved them to, as fractions of the frame. When the finder needed help (nothing found, the shutter
+   pressed, or a corner moved more than 2% of the frame) the frame itself goes too, at 1200 px, so the
+   failure can be replayed against the next version of the finder. */
+let shot = null;
+const MOVED_ENOUGH = 0.02;
+
+function scanRecord() {
+  if (!shot || !still) return {};
+  const at = (p) => ({ x: Math.round((p.x / still.width) * 1e4) / 1e4, y: Math.round((p.y / still.height) * 1e4) / 1e4 });
+  const corners = quad.map(at);
+  const moved = shot.found
+    ? Math.max(...corners.map((p, i) => Math.hypot((p.x - shot.found[i].x) * still.width, (p.y - shot.found[i].y) * still.height)))
+      / Math.max(still.width, still.height)
+    : null;
+  // shot.found is already in fractions of the frame; only rounded here.
+  const found = shot.found ? shot.found.map((p) => ({ x: Math.round(p.x * 1e4) / 1e4, y: Math.round(p.y * 1e4) / 1e4 })) : null;
+  const scan = { auto: !!shot.auto, ms: shot.ms, found, corners, moved: moved === null ? null : Math.round(moved * 1000) / 1000,
+                 why: shot.why ?? null, frame: [still.width, still.height] };
+  const helped = !shot.auto || !shot.found || moved > MOVED_ENOUGH;
+  if (!helped) return { scan };
+  const fit = Math.min(1, 1200 / Math.max(still.width, still.height));
+  const small = document.createElement('canvas');
+  small.width = Math.round(still.width * fit); small.height = Math.round(still.height * fit);
+  small.getContext('2d').drawImage(still, 0, 0, small.width, small.height);
+  return { scan, frame: small.toDataURL('image/jpeg', 0.8) };
 }
 
 /* ---------------------------------------------------------------- read
@@ -584,8 +613,10 @@ async function send(event) {
   // Both versions of the photo are filed: the colour original and the black and white touch-up.
   if (capture.mediaType !== 'application/pdf' && capture.original) {
     payload.photos = { colour: capture.original, bw: capture.treatments?.[0]?.dataUrl ?? capture.dataUrl };
+    if (capture.frame) payload.photos.frame = capture.frame;
   }
   if (lastRead) payload.read = lastRead;
+  if (capture.scan) payload.scan = capture.scan;
 
   // What a person picks is what this card pays with, so the next docket paid with it is filled in.
   if (lastCard && PAYMENTS.includes(receipt.payment)) store.set(CARDS, { ...store.get(CARDS, {}), [lastCard]: receipt.payment });
@@ -697,6 +728,7 @@ function reset() {
   closeScanner();
   capture = null;
   still = null;
+  shot = null;
   quad = null;
   $('camera').value = '';
   $('file').value = '';

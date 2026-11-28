@@ -5,7 +5,7 @@
 //
 //   node test-scan.mjs
 import assert from 'node:assert/strict';
-import { detectQuad, warp, nextHold, hintFor, HINT_AFTER } from './public/scan.js';
+import { detectQuad, warp, nextHold, hintFor, HINT_AFTER, framedEnough, shape, MIN_ACROSS } from './public/scan.js';
 
 let n = 0, bad = 0;
 const ok = (what, cond, detail = '') => {
@@ -344,6 +344,49 @@ function paleBench(quad, { paper = true } = {}) {
   const late = hintFor(null, 0, HINT_AFTER);
   ok('after 2 s with no lock the hint names a darker surface and the shutter',
      /darker/i.test(late) && /shutter/i.test(late), late);
+}
+
+/* ---------------------------------------------------------------- why a frame was refused, and what to say
+   Asked for on 2026-11-28: long receipts never fired, and the only hint for any refusal was to find a darker
+   surface. The finder now says what it saw. */
+{
+  const why = (img) => { let said = null; const got = detectQuad(img, { why: (r) => { said = r; } }); return got ? 'found' : said; };
+  const long = why(scene(300, 400, rect(110, -20, 80, 440)));
+  ok('why: a long docket running off the top and bottom is refused as off top and bottom',
+     long?.why === 'off' && JSON.stringify(long.sides) === JSON.stringify(['bottom', 'top']), JSON.stringify(long));
+  const side = why(scene(300, 400, rect(-40, 120, 190, 160)));
+  ok('why: a docket off the left side is refused as off the left', side?.why === 'off' && JSON.stringify(side.sides) === JSON.stringify(['left']),
+     JSON.stringify(side));
+  const tiny = why(scene(300, 400, rect(140, 180, 24, 36)));
+  ok('why: a docket too far away is refused as too small', tiny?.why === 'small', JSON.stringify(tiny));
+  const dark = why(image(300, 400, (x, y) => 18 + ((x + y) % 5)));
+  ok('why: a dark frame is refused as too dark', dark?.why === 'dark', JSON.stringify(dark));
+  const flat = why(image(300, 400, () => 140));
+  ok('why: a plain grey frame is refused as too faint', flat?.why === 'faint', JSON.stringify(flat));
+  ok('why: a docket wholly in view is found, and says nothing', why(scene(300, 400, rect(70, 60, 160, 260))) === 'found');
+}
+{
+  const off = { why: 'off', sides: ['bottom', 'top'] };
+  ok('hint: off the top and bottom says move back until both ends show',
+     /longer than the picture.*Move back until both ends show/.test(hintFor(null, 0, 900, off)), hintFor(null, 0, 900, off));
+  ok('hint: but not before it has been off for a moment', hintFor(null, 0, 300, off) === 'Position the receipt in view', hintFor(null, 0, 300, off));
+  ok('hint: off one side says centre it', /off the side\. Centre it/.test(hintFor(null, 0, 900, { why: 'off', sides: ['left'] })));
+  ok('hint: off the bottom alone says move back or centre it', /runs off the bottom/.test(hintFor(null, 0, 900, { why: 'off', sides: ['bottom'] })));
+  ok('hint: too dark says find light', /Too dark\. Move into better light/.test(hintFor(null, 0, 900, { why: 'dark' })));
+  ok('hint: too small says move closer', /Move closer/.test(hintFor(null, 0, 900, { why: 'small' })));
+  ok('hint: something on the paper says lay it flat', /flat with nothing on it/.test(hintFor(null, 0, 900, { why: 'patchy' })));
+  ok('hint: too faint still says find a darker surface, after two seconds',
+     /darker/.test(hintFor(null, 0, HINT_AFTER, { why: 'faint' })) && hintFor(null, 0, 900, { why: 'faint' }) === 'Position the receipt in view');
+}
+{
+  // A 3024x4032 frame, in its own pixels. A Coles docket filmed end to end: 600 across, 3600 long.
+  const coles = rect(1212, 216, 600, 3600);
+  ok('long: a 1 to 6 docket 600 px across counts as framed', framedEnough({ area: 0.18 }, coles) && shape(coles).across === 600);
+  ok('long: a small square docket still does not', !framedEnough({ area: 0.05 }, rect(1300, 1800, 400, 400)));
+  ok('long: a docket that is a fifth of the frame still does, whatever its pixels', framedEnough({ area: 0.21 }, null));
+  ok('long: a long docket too narrow to read alone is told to tap the shutter',
+     /Long receipt: tap the shutter/.test(hintFor({ area: 0.08 }, 0, 0, null, rect(1400, 300, 400, 3400))));
+  ok(`long: MIN_ACROSS is ${MIN_ACROSS} px, the gap between the 291 px that read nothing and the 810 that read whole`, MIN_ACROSS > 291 && MIN_ACROSS < 810);
 }
 
 console.log(bad ? `\nscan FAILED: ${bad} of ${n}` : `\nscan ok: ${n} of ${n}`);

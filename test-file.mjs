@@ -125,6 +125,29 @@ ok('a PDF is filed as receipt.pdf', gh.files().get(`captures/${pdf.folder}/recei
   ok('read: a receipt with nothing read, a PDF or typed in, carries no read and no corrected', !('read' in p) && !('corrected' in p));
 }
 
+/* How the camera scan went. A scan whose corner a person moved files its frame, to replay against the next
+   finder; one the finder got right files no frame. */
+{
+  const found = [{ x: 0.2, y: 0.1 }, { x: 0.8, y: 0.1 }, { x: 0.8, y: 0.9 }, { x: 0.2, y: 0.9 }];
+  const fixed = [{ x: 0.25, y: 0.12 }, ...found.slice(1)];
+  const helped = await fileReceipt(io(), { ...payload({ ...food, reference: 'SC-1' }),
+    photos: { colour: jpeg('colour SC-1'), bw: jpeg('bw SC-1'), frame: jpeg('frame SC-1') },
+    scan: { auto: true, ms: 1840, found, corners: fixed, moved: 0.051, why: null, frame: [3024, 4032], extra: 'dropped' } }, { now: NOW });
+  const d = JSON.parse(gh.files().get(`captures/${helped.folder}/details.json`));
+  ok('scan: a corrected scan files frame.jpg, the finder\'s corners and the moved ones',
+     gh.files().get(`captures/${helped.folder}/frame.jpg`)?.toString() === 'fake jpeg frame SC-1' && d.photos.frame === 'frame.jpg'
+     && d.scan.auto === true && d.scan.moved === 0.051 && d.scan.corners[0].x === 0.25 && d.scan.found[0].x === 0.2 && !('extra' in d.scan),
+     JSON.stringify(d.scan));
+  const clean = await fileReceipt(io(), { ...payload({ ...food, reference: 'SC-2' }),
+    scan: { auto: true, ms: 900, found, corners: found, moved: 0, why: null, frame: [3024, 4032] } }, { now: NOW });
+  ok('scan: a scan the finder got right files no frame', !gh.files().has(`captures/${clean.folder}/frame.jpg`));
+  const wild = await fileReceipt(io(), { ...payload({ ...food, reference: 'SC-3' }),
+    scan: { auto: 'yes', ms: -5, found: [{ x: 7, y: -2 }], corners: 'x', moved: 9, why: { why: 'off<script>', sides: ['top', 'bottom', 1, 2, 3] } } }, { now: NOW });
+  const w = JSON.parse(gh.files().get(`captures/${wild.folder}/details.json`)).scan;
+  ok('scan: what the phone sent is held to fields and ranges', w.auto === false && w.ms === 0 && w.found === null && w.corners === null
+     && w.moved === 1 && w.why.why.length <= 12 && w.why.sides.length === 4, JSON.stringify(w));
+}
+
 /* Two phones at once. The second phone reads the repo, then the first files before it commits: GitHub refuses
    the second's ref update as not a fast forward, and it plans again on the newer copy. */
 const race = fakeGitHub();
@@ -169,8 +192,10 @@ ok('record.py rebuilds index.json byte for byte as the phone wrote it', rec.stat
 rmSync(path.join(DUMP, 'captures', 'Bunnings Warehouse'), { recursive: true, force: true });
 spawnSync('python', [path.join(here, 'record.py'), DUMP], { encoding: 'utf8' });
 const afterDelete = JSON.parse(readFileSync(path.join(DUMP, 'index.json'), 'utf8'));
-// Left: the PDF and the two receipts the read: checks filed, all Hungry Jack's.
-ok('and drops the receipts whose folder was deleted', afterDelete.length === 3 && afterDelete.every((e) => !e.folder.startsWith('Bunnings')),
+// Left: every receipt filed above that was not Bunnings, counted off the repo rather than by hand.
+const notBunnings = [...gh.files().keys()].filter((k) => /^captures\/(?!Bunnings)[^/]+\/[^/]+\/details\.json$/.test(k)).length;
+ok('and drops the receipts whose folder was deleted', afterDelete.length === notBunnings && notBunnings > 0
+   && afterDelete.every((e) => !e.folder.startsWith('Bunnings')),
    JSON.stringify(afterDelete.map((e) => e.folder)));
 
 console.log(bad ? `test-file: FAILED ${bad} of ${n}` : `test-file: ok, ${n} checks`);

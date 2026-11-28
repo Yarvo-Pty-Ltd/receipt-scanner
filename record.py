@@ -37,14 +37,15 @@ BRISBANE = timezone(timedelta(hours=10))
 CATEGORIES = ['Materials', 'Tools', 'Hire', 'Consumables', 'Food', 'Bulk Landscaping Supplies', 'Other']
 PAYMENTS = ['PowerPass Card', 'Yarvo Pools Card', 'Yarvo Landscaping Card']
 
-# Header, width. Letters A to S; the formulas below name them. Sent by, Receipt time, Store, Internal
-# reference and Corrected came after the first Dashboard was built on columns B to N, so they sit at the end
-# and move nothing. Corrected lists the fields a person changed from what the phone read, from 2026-11-28 on.
+# Header, width. Letters A to T; the formulas below name them. Sent by, Receipt time, Store, Internal
+# reference, Corrected and Scan came after the first Dashboard was built on columns B to N, so they sit at the
+# end and move nothing. Corrected lists the fields a person changed from what the phone read, and Scan how the
+# camera's finder did, both from 2026-11-28 on.
 COLUMNS = [
     ('Sent (Brisbane)', 17), ('Receipt date', 13), ('Supplier', 28), ('ABN', 14), ('External reference', 20),
     ('Category', 14), ('Payment', 22), ('Job', 24), ('Purchased by', 16), ('Total', 11), ('GST', 10),
     ('Ex GST', 11), ('Note', 30), ('Folder', 42), ('Sent by', 16), ('Receipt time', 12), ('Store', 24),
-    ('Internal reference', 18), ('Corrected', 28),
+    ('Internal reference', 18), ('Corrected', 28), ('Scan', 30),
 ]
 
 # The Items tab: a row per item line, rewritten from the folders every run, like the log.
@@ -162,6 +163,7 @@ def write_log(ws, rows):
             (d.get('ref') or '', '@'),
             # Blank where nothing was read to compare with: a PDF, or a receipt filed before 2026-11-28.
             (corrected(d), None),
+            (scanned(d), None),
         ]
         for col, (value, fmt) in enumerate(values, start=1):
             cell = ws.cell(row=r, column=col, value=value)
@@ -173,7 +175,25 @@ def write_log(ws, rows):
         folder.hyperlink = f'captures/{name}'
         folder.font = Font(name='Arial', size=10, color='0563C1', underline='single')
     ws.freeze_panes = 'A2'
-    ws.auto_filter.ref = f'A1:S{max(1, len(rows) + 1)}'
+    ws.auto_filter.ref = f'A1:T{max(1, len(rows) + 1)}'
+
+
+def scanned(d):
+    """How the camera's finder did: 'auto', 'auto, corners moved 4%', 'shutter button', 'shutter button,
+    nothing found (dark)'. Blank for a picked photo or PDF, or a receipt filed before 2026-11-28."""
+    scan = d.get('scan')
+    if not isinstance(scan, dict):
+        return ''
+    said = ['auto' if scan.get('auto') else 'shutter button']
+    moved = scan.get('moved')
+    if isinstance(moved, (int, float)) and moved > 0.02:
+        said.append(f'corners moved {round(moved * 100)}%')
+    if not scan.get('found'):
+        why = scan.get('why') or {}
+        reason = why.get('why') if isinstance(why, dict) else ''
+        sides = ' and '.join(why.get('sides') or []) if isinstance(why, dict) else ''
+        said.append(f"nothing found ({reason}{' ' + sides if sides else ''})" if reason else 'nothing found')
+    return ', '.join(said)
 
 
 def corrected(d):

@@ -442,6 +442,26 @@ ok('and it is cut to the corners as dragged, which is what makes the handles mea
    crop.h > 0 && Math.abs(crop.w / crop.h - wantRatio) < 0.06,
    `${(crop.w / crop.h).toFixed(3)} against ${wantRatio.toFixed(3)}`);
 
+/* The scan, filed. The shutter fired by itself and a corner was dragged 55 px across a 640 px frame, so
+   the receipt carries how the scan went and the frame goes with it, for tuning the finder on. The fake
+   docket has lines for print and no words, so the fields are typed in. */
+await page.evaluate(() => {
+  const set = (id, v) => { document.getElementById(id).value = v; };
+  set('f-supplier', 'Scan Test Supply'); set('f-date', '2026-08-19'); set('f-reference', 'SCAN-1');
+  set('f-total', '11.00'); set('f-gst', '1.00');
+});
+await page.select('#f-category', 'Materials');
+await page.select('#f-payment', 'PowerPass Card');
+await page.click('#send');
+await page.waitForFunction(() => !document.getElementById('stage-sent').hidden, { timeout: 30000 }).catch(() => {});
+const scanFiled = [...gh.files()].find(([p, b]) => p.endsWith('details.json') && JSON.parse(b).reference === 'SCAN-1');
+const scanDetails = scanFiled ? JSON.parse(scanFiled[1]) : {};
+const scanDir = scanFiled ? scanFiled[0].replace(/details\.json$/, '') : '';
+ok('scan record: the auto scan files with the corner drag noted and its frame kept',
+   scanDetails.scan?.auto === true && scanDetails.scan.moved > 0.02 && scanDetails.scan.found?.length === 4
+   && scanDetails.scan.corners?.length === 4 && gh.files().has(`${scanDir}frame.jpg`) && scanDetails.photos?.frame === 'frame.jpg',
+   JSON.stringify(scanDetails.scan ?? scanDetails));
+
 /* ------------------------------------------------ a camera that says no */
 const denied = await browser.newPage();
 await denied.evaluateOnNewDocument(() => {

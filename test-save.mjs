@@ -373,6 +373,31 @@ const record = () => { pull(); return py([path.join(here, 'record.py'), DIR]); }
   report(corrOk
     ? 'corrected: ok, column S lists "store, total" where a person fixed them, "none" where they changed nothing, blank before reading was recorded'
     : `corrected: FAIL ${JSON.stringify(corr)}`, corrOk);
+
+  // How the camera scan went, column T, from 2026-11-28: the shutter firing by itself with a corner moved
+  // 5%, and the button pressed on a frame where nothing was found because it was too dark.
+  const quad4 = [{ x: 0.2, y: 0.1 }, { x: 0.8, y: 0.1 }, { x: 0.8, y: 0.9 }, { x: 0.2, y: 0.9 }];
+  const scanned = async (supplier, reference, scan) => fileReceipt(githubIO({ repo: gh.repo, token: gh.token, fetch: gh.fetch }),
+    { receipt: { ...fixedUp, supplier, reference }, image: { dataUrl: bw, mediaType: 'image/jpeg' }, photos: { colour, bw }, scan }, { retryDelay: 0 });
+  await scanned('Auto Scan Supply', 'SCN-1', { auto: true, ms: 1500, found: quad4, corners: quad4, moved: 0.051, frame: [3024, 4032] });
+  await scanned('Dark Scan Supply', 'SCN-2', { auto: false, ms: 9000, found: null, corners: quad4, moved: null, why: { why: 'dark' }, frame: [3024, 4032] });
+  pull();
+  mkdirSync(flat, { recursive: true });
+  writeFileSync(path.join(flat, 'details.json'), JSON.stringify({ ...details, ref: 'R-260901-0600', supplier: 'Old Flat Supplier', reference: 'OLD-1', items: [] }));
+  py([path.join(here, 'record.py'), DIR]);
+  const scanSeen = py(['-c', [
+    'import sys, json',
+    'from openpyxl import load_workbook',
+    'l = load_workbook(sys.argv[1])["Transactions Log"]',
+    'print(json.dumps({"head": l["T1"].value, "rows": {l.cell(row=r, column=3).value: l.cell(row=r, column=20).value for r in range(2, l.max_row + 1)}}))',
+  ].join('\n'), path.join(DIR, 'transactions.xlsx')]);
+  let sc = {};
+  try { sc = JSON.parse(scanSeen.stdout.trim()); } catch { sc = { error: scanSeen.stderr }; }
+  const scanOk = sc.head === 'Scan' && sc.rows?.['Auto Scan Supply'] === 'auto, corners moved 5%'
+    && sc.rows?.['Dark Scan Supply'] === 'shutter button, nothing found (dark)' && sc.rows?.['Corrected Supply'] === null;
+  report(scanOk
+    ? 'scan: ok, column T reads "auto, corners moved 5%" and "shutter button, nothing found (dark)", blank for a picked photo'
+    : `scan: FAIL ${JSON.stringify(sc)}`, scanOk);
 }
 
 console.log(bad ? `test-save: FAILED ${bad}` : 'test-save: ok');

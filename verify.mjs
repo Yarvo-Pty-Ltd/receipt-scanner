@@ -12,7 +12,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (...p) => readFileSync(path.join(here, ...p), 'utf8');
 
 const SCRIPTS = ['public/app.js', 'public/checks.js', 'public/parse.js', 'public/ocr.js', 'public/enhance.js',
-                 'public/file.js', 'public/github.js', 'public/config.js', 'public/queue.js', 'public/sw.js', 'test-queue.mjs',
+                 'public/file.js', 'public/github.js', 'public/config.js', 'public/queue.js', 'public/sw.js', 'test-queue.mjs', 'bench/field.mjs',
                  'dev-mirror.mjs', 'verify.mjs', 'serve.mjs', 'test.mjs', 'fake-github.mjs', 'test-file.mjs',
                  'test-save.mjs', 'live-test.mjs', 'test-parse.mjs', 'test-enhance.mjs', 'browser-test.mjs',
                  'compare-tokens.mjs', 'check-assets.mjs', 'bench.mjs', 'bench/generate.mjs',
