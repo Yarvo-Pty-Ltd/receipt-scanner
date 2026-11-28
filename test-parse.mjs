@@ -469,6 +469,13 @@ const read = (name) => parseReceipt(fixtures[name].text, fixtures[name].words);
   ok('phone scan 2: reference 4784/116/4422 even with Receipt: 4422 read whole', d.reference === '4784/116/4422', d.reference);
   ok('phone scan 2: and a bare quantity line that does not multiply out is not taken',
      parseReceipt(shop.replace(/2 @ \$2\.30 EACH/, '2 @ $9 99 EACH'), []).items.filter((i) => /POW/.test(i.description))[0]?.qty === 1);
+  // Phone scan 3: the taxable marks lost off the item lines, so nothing proves the 1.95, and the screen
+  // said both "do not agree, so one was misread" and "some items look GST free". One reason now.
+  const unmarked = gsi.replace(/^(\*?)%(?!\s*=)/gm, '$1');
+  const e = parseReceipt(unmarked, []);
+  ok('phone scan 3: GST under 1/11 with nothing to prove it gives one reason, not two that disagree',
+     unmarked !== gsi && e.check.includes('gst') && e.why.gst === e.why.total && /GST free/.test(e.why.gst) && !/do not agree/.test(e.why.gst),
+     `${e.check} | ${e.why.gst}`);
 }
 
 /* ================================================================ the card that paid */

@@ -21,6 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # The footer shows 1.<deploy number>, so a phone still on an old page is visible at a glance.
+      - name: stamp the version
+        run: |
+          sed -i "s|<span id=\"version\">dev</span>|<span id=\"version\">1.${GITHUB_RUN_NUMBER}</span>|" public/index.html
+          grep -q "id=\"version\">1.${GITHUB_RUN_NUMBER}<" public/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

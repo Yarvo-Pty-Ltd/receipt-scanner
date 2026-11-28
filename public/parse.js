@@ -6,7 +6,7 @@
 //
 // Every rule below came from looking at what Tesseract actually returns, not from
 // imagining it. The comments name the receipt that forced each one.
-import { validAbn, validEan, taxableExplains } from './checks.js';
+import { validAbn, validEan, taxableExplains, checkGst } from './checks.js';
 
 /* Per-word confidence is a weak signal and is treated as one.
 
@@ -774,9 +774,13 @@ export function parseReceipt(text, words = [], { filed = [] } = {}) {
   }
 
   // The money pair failing to agree means at least one digit is wrong somewhere.
+  /* The reason is the review screen's own GST check, so the screen lists one reason. The Yarrabilba docket
+     of 2026-11-28 showed "do not agree, so one was misread" beside "some items look GST free", which
+     contradict each other: GST under 1/11 is normal for food. */
   if (total.value !== null && gst.value > 0 && !corroborated) {
-    flag('total', 'The total and the GST do not agree, so one of them was misread.');
-    flag('gst', 'The total and the GST do not agree, so one of them was misread.');
+    const reason = checkGst(total.value, gst.value, items).message || 'The total and the GST do not agree, so one of them was misread.';
+    flag('total', reason);
+    flag('gst', reason);
   }
 
   if (itemsWhy) flag('items', itemsWhy);

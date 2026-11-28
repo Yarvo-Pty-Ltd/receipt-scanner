@@ -8,6 +8,7 @@
 // fields, and gutenye (PaddleOCR v4), ppu-paddle-ocr (v6 small) and Tesseract combined this way
 // got 24 of 24, with 78 of 78 on the 13 benchmark receipts.
 import { settleItems } from './parse.js';
+import { checkGst } from './checks.js';
 
 const WHY_DATE = 'Nothing on a receipt checks its date, so read this one off the paper.';
 const WHY_MONEY = 'The total and the GST do not agree, so one of them was misread.';
@@ -189,7 +190,10 @@ export function combineReadings(readings, texts = []) {
   const why = {};
   const flag = (field, reason) => { if (!check.includes(field)) { check.push(field); why[field] = reason; } };
   if (date) flag('date', WHY_DATE);
-  if (total > 0 && gst > 0 && !corroborated) { flag('total', WHY_MONEY); flag('gst', WHY_MONEY); }
+  if (total > 0 && gst > 0 && !corroborated) {
+    const reason = checkGst(total, gst, items).message || WHY_MONEY;   // one reason on screen, as parse.js
+    flag('total', reason); flag('gst', reason);
+  }
   if (itemsWhy) flag('items', itemsWhy);
   if (!named && new Set(names.map(nameKey)).size > 1) flag('supplier', 'The readers disagreed on this name.');
   if (new Set(references).size > 1) flag('reference', 'The readers disagreed on this number.');
